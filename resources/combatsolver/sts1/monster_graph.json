@@ -1,0 +1,7565 @@
+{
+  "schema_version": 2,
+  "source": "desktop-1.0.jar javap -p -c + _patch/monsters.json",
+  "monsters": [
+    {
+      "id": "JawWorm",
+      "aliases": [],
+      "hp": {
+        "base": [
+          40,
+          44
+        ],
+        "a7": [
+          42,
+          46
+        ]
+      },
+      "opening": {
+        "move": "CHOMP"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "CHOMP",
+              "javap": "0..34"
+            },
+            {
+              "if": "roll<25 && lastMove==CHOMP && randomBoolean(0.5625)",
+              "to": "BELLOW",
+              "javap": "35..73"
+            },
+            {
+              "if": "roll<25 && lastMove==CHOMP",
+              "to": "THRASH",
+              "javap": "76..98"
+            },
+            {
+              "if": "roll<25",
+              "to": "CHOMP",
+              "javap": "101..123"
+            },
+            {
+              "if": "roll<55 && lastTwoMoves==THRASH && randomBoolean(0.357)",
+              "to": "CHOMP",
+              "javap": "126..173"
+            },
+            {
+              "if": "roll<55 && lastTwoMoves==THRASH",
+              "to": "BELLOW",
+              "javap": "176..189"
+            },
+            {
+              "if": "roll<55",
+              "to": "THRASH",
+              "javap": "192..214"
+            },
+            {
+              "if": "lastMove==BELLOW && randomBoolean(0.416)",
+              "to": "CHOMP",
+              "javap": "217..258"
+            },
+            {
+              "if": "lastMove==BELLOW",
+              "to": "THRASH",
+              "javap": "261..283"
+            },
+            {
+              "if": "always",
+              "to": "BELLOW",
+              "javap": "286..299"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "CHOMP": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 11,
+          "damage_a2": 12,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "BELLOW": {
+          "byte": 2,
+          "intent": "DEFEND_BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 6,
+          "block_a17": 9,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 3,
+              "amt_a2": 4,
+              "amt_a17": 5
+            }
+          ],
+          "next": "ROOT"
+        },
+        "THRASH": {
+          "byte": 3,
+          "intent": "ATTACK_DEFEND",
+          "damage": 7,
+          "hits": 1,
+          "block": 5,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Cultist",
+      "aliases": [],
+      "hp": {
+        "base": [
+          48,
+          54
+        ],
+        "a7": [
+          50,
+          56
+        ]
+      },
+      "opening": {
+        "move": "INCANTATION"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "INCANTATION",
+              "javap": "0..23"
+            },
+            {
+              "if": "always",
+              "to": "DARK_STRIKE",
+              "javap": "24..46"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "INCANTATION": {
+          "byte": 3,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Ritual",
+              "amt": 3,
+              "amt_a2": 4,
+              "amt_a17": 5
+            }
+          ],
+          "next": "ROOT"
+        },
+        "DARK_STRIKE": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 6,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "FuzzyLouseNormal",
+      "aliases": [
+        "LouseNormal"
+      ],
+      "hp": {
+        "base": [
+          10,
+          15
+        ],
+        "a7": [
+          11,
+          16
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "asc>=17 && roll<25 && lastMove==GROW",
+              "to": "BITE",
+              "javap": "0..44"
+            },
+            {
+              "if": "asc>=17 && roll<25",
+              "to": "GROW",
+              "javap": "47..60"
+            },
+            {
+              "if": "asc>=17 && lastTwoMoves==BITE",
+              "to": "GROW",
+              "javap": "63..84"
+            },
+            {
+              "if": "asc>=17",
+              "to": "BITE",
+              "javap": "87..109"
+            },
+            {
+              "if": "roll<25 && lastTwoMoves==GROW",
+              "to": "BITE",
+              "javap": "112..148"
+            },
+            {
+              "if": "roll<25",
+              "to": "GROW",
+              "javap": "151..164"
+            },
+            {
+              "if": "lastTwoMoves==BITE",
+              "to": "GROW",
+              "javap": "167..188"
+            },
+            {
+              "if": "always",
+              "to": "BITE",
+              "javap": "191..213"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "BITE": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 6,
+          "damage_a2": 7,
+          "use_base_attack0": true,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "GROW": {
+          "byte": 4,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 3,
+              "amt_a17": 4
+            }
+          ],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "FuzzyLouseDefensive",
+      "aliases": [
+        "LouseDefensive"
+      ],
+      "hp": {
+        "base": [
+          11,
+          17
+        ],
+        "a7": [
+          12,
+          18
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "asc>=17 && roll<25 && lastMove==SPIT_WEB",
+              "to": "BITE",
+              "javap": "0..44"
+            },
+            {
+              "if": "asc>=17 && roll<25",
+              "to": "SPIT_WEB",
+              "javap": "47..60"
+            },
+            {
+              "if": "asc>=17 && lastTwoMoves==BITE",
+              "to": "SPIT_WEB",
+              "javap": "63..84"
+            },
+            {
+              "if": "asc>=17",
+              "to": "BITE",
+              "javap": "87..109"
+            },
+            {
+              "if": "roll<25 && lastTwoMoves==SPIT_WEB",
+              "to": "BITE",
+              "javap": "112..148"
+            },
+            {
+              "if": "roll<25",
+              "to": "SPIT_WEB",
+              "javap": "151..164"
+            },
+            {
+              "if": "lastTwoMoves==BITE",
+              "to": "SPIT_WEB",
+              "javap": "167..188"
+            },
+            {
+              "if": "always",
+              "to": "BITE",
+              "javap": "191..213"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "BITE": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 6,
+          "damage_a2": 7,
+          "use_base_attack0": true,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "SPIT_WEB": {
+          "byte": 4,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 2,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "SpikeSlime_S",
+      "aliases": [],
+      "hp": {
+        "base": [
+          10,
+          14
+        ],
+        "a7": [
+          11,
+          15
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "TACKLE",
+              "javap": "0..22"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "TACKLE": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 5,
+          "damage_a2": 6,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "SpikeSlime_M",
+      "aliases": [],
+      "hp": {
+        "base": [
+          28,
+          32
+        ],
+        "a7": [
+          29,
+          34
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "asc>=17 && roll<30 && lastTwoMoves==FLAME_TACKLE",
+              "to": "LICK",
+              "javap": "0..33"
+            },
+            {
+              "if": "asc>=17 && roll<30",
+              "to": "FLAME_TACKLE",
+              "javap": "36..58"
+            },
+            {
+              "if": "asc>=17 && lastMove==LICK",
+              "to": "FLAME_TACKLE",
+              "javap": "61..91"
+            },
+            {
+              "if": "asc>=17",
+              "to": "LICK",
+              "javap": "94..105"
+            },
+            {
+              "if": "roll<30 && lastTwoMoves==FLAME_TACKLE",
+              "to": "LICK",
+              "javap": "108..133"
+            },
+            {
+              "if": "roll<30",
+              "to": "FLAME_TACKLE",
+              "javap": "136..158"
+            },
+            {
+              "if": "lastTwoMoves==LICK",
+              "to": "FLAME_TACKLE",
+              "javap": "161..191"
+            },
+            {
+              "if": "always",
+              "to": "LICK",
+              "javap": "194..205"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "FLAME_TACKLE": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 8,
+          "damage_a2": 10,
+          "hits": 1,
+          "block": 0,
+          "add_slimed": 1,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "LICK": {
+          "byte": 4,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_frail": 1,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "AcidSlime_S",
+      "aliases": [],
+      "hp": {
+        "base": [
+          8,
+          12
+        ],
+        "a7": [
+          9,
+          13
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "asc>=17 && lastTwoMoves==TACKLE",
+              "to": "TACKLE",
+              "javap": "0..38"
+            },
+            {
+              "if": "asc>=17",
+              "to": "LICK",
+              "javap": "41..49"
+            },
+            {
+              "if": "randomBoolean()",
+              "to": "TACKLE",
+              "javap": "52..83"
+            },
+            {
+              "if": "always",
+              "to": "LICK",
+              "javap": "86..94"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "TACKLE": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 3,
+          "damage_a2": 4,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "LICK",
+          "consumes_roll": false
+        },
+        "LICK": {
+          "byte": 2,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 1,
+          "powers": [],
+          "next": "TACKLE",
+          "consumes_roll": false
+        }
+      }
+    },
+    {
+      "id": "FungiBeast",
+      "aliases": [],
+      "hp": {
+        "base": [
+          22,
+          28
+        ],
+        "a7": [
+          24,
+          28
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<60 && lastTwoMoves==BITE",
+              "to": "GROW",
+              "javap": "0..27"
+            },
+            {
+              "if": "roll<60",
+              "to": "BITE",
+              "javap": "30..52"
+            },
+            {
+              "if": "lastMove==GROW",
+              "to": "BITE",
+              "javap": "55..85"
+            },
+            {
+              "if": "always",
+              "to": "GROW",
+              "javap": "88..101"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "BITE": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 6,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "GROW": {
+          "byte": 2,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 3,
+              "amt_a2": 4,
+              "amt_a17": 5
+            }
+          ],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "GremlinNob",
+      "aliases": [],
+      "hp": {
+        "base": [
+          82,
+          86
+        ],
+        "a8": [
+          85,
+          90
+        ]
+      },
+      "opening": {
+        "move": "BELLOW"
+      },
+      "externalDependsOn": [
+        "playerPlayedSkillThisTurn"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "BELLOW",
+              "javap": "0..20"
+            },
+            {
+              "if": "asc>=18 && lastMove!=SKULL_BASH && lastMoveBefore!=SKULL_BASH",
+              "to": "SKULL_BASH",
+              "javap": "21..104"
+            },
+            {
+              "if": "asc>=18 && lastTwoMoves==BULL_RUSH",
+              "to": "SKULL_BASH",
+              "javap": "105..172"
+            },
+            {
+              "if": "asc>=18",
+              "to": "BULL_RUSH",
+              "javap": "175..197"
+            },
+            {
+              "if": "roll<33",
+              "to": "SKULL_BASH",
+              "javap": "200..265"
+            },
+            {
+              "if": "lastTwoMoves==BULL_RUSH",
+              "to": "SKULL_BASH",
+              "javap": "266..333"
+            },
+            {
+              "if": "always",
+              "to": "BULL_RUSH",
+              "javap": "336..358"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "BELLOW": {
+          "byte": 3,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Anger",
+              "amt": 2,
+              "amt_a18": 3
+            }
+          ],
+          "next": "ROOT"
+        },
+        "SKULL_BASH": {
+          "byte": 2,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 6,
+          "damage_a3": 8,
+          "hits": 1,
+          "block": 0,
+          "player_vuln": 2,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "BULL_RUSH": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 14,
+          "damage_a3": 16,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Sentry",
+      "aliases": [],
+      "hp": {
+        "base": [
+          38,
+          42
+        ],
+        "a8": [
+          39,
+          45
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "lastMove==BEAM",
+              "to": "BOLT",
+              "javap": "61..77"
+            },
+            {
+              "if": "always",
+              "to": "BEAM",
+              "javap": "80..102"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "BOLT": {
+          "byte": 3,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "add_dazed": 2,
+          "add_dazed_a18": 3,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "BEAM": {
+          "byte": 4,
+          "intent": "ATTACK",
+          "damage": 9,
+          "damage_a3": 10,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Lagavulin",
+      "aliases": [],
+      "hp": {
+        "base": [
+          109,
+          111
+        ],
+        "a8": [
+          112,
+          115
+        ]
+      },
+      "opening": {
+        "move": "SLEEP"
+      },
+      "externalDependsOn": [
+        "damagedWhileAsleep"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [
+            "damagedWhileAsleep"
+          ],
+          "cases": [
+            {
+              "if": "lastTwoMoves==ATTACK",
+              "to": "SIPHON_SOUL",
+              "javap": "15..34"
+            },
+            {
+              "if": "lastMove==ATTACK",
+              "to": "ATTACK",
+              "javap": "37..59"
+            },
+            {
+              "if": "lastMove==SIPHON_SOUL",
+              "to": "ATTACK",
+              "javap": "37..59"
+            },
+            {
+              "if": "always",
+              "to": "SLEEP",
+              "javap": "76..84"
+            }
+          ]
+        },
+        {
+          "node": "SLEEP",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [
+            "damagedWhileAsleep"
+          ],
+          "cases": [
+            {
+              "if": "always",
+              "to": "SLEEP",
+              "javap": "76..84"
+            }
+          ]
+        },
+        {
+          "node": "AWAKE",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [],
+          "cases": [
+            {
+              "if": "lastTwoMoves==ATTACK",
+              "to": "SIPHON_SOUL",
+              "javap": "15..34"
+            },
+            {
+              "if": "always",
+              "to": "ATTACK",
+              "javap": "37..59"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "SLEEP": {
+          "byte": 5,
+          "intent": "SLEEP",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "SLEEP"
+        },
+        "ATTACK": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 18,
+          "damage_a3": 20,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "AWAKE"
+        },
+        "SIPHON_SOUL": {
+          "byte": 1,
+          "intent": "STRONG_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "AWAKE"
+        }
+      }
+    },
+    {
+      "id": "SlaverBlue",
+      "aliases": [],
+      "hp": {
+        "base": [
+          46,
+          50
+        ],
+        "a7": [
+          48,
+          52
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll>=40 && lastTwoMoves!=STAB",
+              "to": "STAB",
+              "javap": "0..36"
+            },
+            {
+              "if": "asc>=17 && lastMove!=RAKE",
+              "to": "RAKE",
+              "javap": "37..80"
+            },
+            {
+              "if": "asc>=17",
+              "to": "STAB",
+              "javap": "81..103"
+            },
+            {
+              "if": "lastTwoMoves!=RAKE",
+              "to": "RAKE",
+              "javap": "104..139"
+            },
+            {
+              "if": "always",
+              "to": "STAB",
+              "javap": "140..162"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "STAB": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 12,
+          "damage_a2": 13,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "RAKE": {
+          "byte": 4,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 7,
+          "damage_a2": 8,
+          "hits": 1,
+          "block": 0,
+          "player_weak": 1,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "SlaverRed",
+      "aliases": [],
+      "hp": {
+        "base": [
+          46,
+          50
+        ],
+        "a7": [
+          48,
+          52
+        ]
+      },
+      "opening": {
+        "move": "STAB"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "STAB",
+              "javap": "0..24"
+            },
+            {
+              "if": "roll>=75",
+              "to": "ENTANGLE",
+              "javap": "25..49"
+            },
+            {
+              "if": "asc>=17 && lastMove!=SCRAPE",
+              "to": "SCRAPE",
+              "javap": "94..135"
+            },
+            {
+              "if": "asc>=17",
+              "to": "STAB",
+              "javap": "136..158"
+            },
+            {
+              "if": "lastTwoMoves!=SCRAPE",
+              "to": "SCRAPE",
+              "javap": "159..192"
+            },
+            {
+              "if": "always",
+              "to": "STAB",
+              "javap": "193..215"
+            }
+          ]
+        },
+        {
+          "node": "POST_ENTANGLE",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll>=55 && lastTwoMoves!=STAB",
+              "to": "STAB",
+              "javap": "50..93"
+            },
+            {
+              "if": "asc>=17 && lastMove!=SCRAPE",
+              "to": "SCRAPE",
+              "javap": "94..135"
+            },
+            {
+              "if": "asc>=17",
+              "to": "STAB",
+              "javap": "136..158"
+            },
+            {
+              "if": "lastTwoMoves!=SCRAPE",
+              "to": "SCRAPE",
+              "javap": "159..192"
+            },
+            {
+              "if": "always",
+              "to": "STAB",
+              "javap": "193..215"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "STAB": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 13,
+          "damage_a2": 14,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "ENTANGLE": {
+          "byte": 2,
+          "intent": "STRONG_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "POST_ENTANGLE"
+        },
+        "SCRAPE": {
+          "byte": 3,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 8,
+          "damage_a2": 9,
+          "hits": 1,
+          "block": 0,
+          "player_vuln": 1,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "BookOfStabbing",
+      "aliases": [],
+      "hp": {
+        "base": [
+          160,
+          164
+        ],
+        "a8": [
+          168,
+          172
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<15 && lastMove==SINGLE_STAB",
+              "to": "MULTI_STAB",
+              "javap": "0..51"
+            },
+            {
+              "if": "roll<15",
+              "to": "SINGLE_STAB",
+              "javap": "54..94"
+            },
+            {
+              "if": "lastTwoMoves==MULTI_STAB",
+              "to": "SINGLE_STAB",
+              "javap": "97..145"
+            },
+            {
+              "if": "always",
+              "to": "MULTI_STAB",
+              "javap": "148..185"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "MULTI_STAB": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 6,
+          "damage_a3": 7,
+          "hits": 2,
+          "use_stab_count": true,
+          "inc_stab_count": true,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "SINGLE_STAB": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 21,
+          "damage_a3": 24,
+          "hits": 1,
+          "inc_stab_count_a18": true,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "SnakePlant",
+      "aliases": [],
+      "hp": {
+        "base": [
+          75,
+          79
+        ],
+        "a7": [
+          78,
+          82
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "asc>=17 && roll<65 && lastTwoMoves==CHOMP",
+              "to": "ENFEEBLING_SPORES",
+              "javap": "0..35"
+            },
+            {
+              "if": "asc>=17 && roll<65",
+              "to": "CHOMP",
+              "javap": "38..62"
+            },
+            {
+              "if": "asc>=17 && lastMove==ENFEEBLING_SPORES",
+              "to": "CHOMP",
+              "javap": "65..105"
+            },
+            {
+              "if": "asc>=17 && lastMoveBefore==ENFEEBLING_SPORES",
+              "to": "CHOMP",
+              "javap": "73..105"
+            },
+            {
+              "if": "asc>=17",
+              "to": "ENFEEBLING_SPORES",
+              "javap": "108..121"
+            },
+            {
+              "if": "roll<65 && lastTwoMoves==CHOMP",
+              "to": "ENFEEBLING_SPORES",
+              "javap": "124..151"
+            },
+            {
+              "if": "roll<65",
+              "to": "CHOMP",
+              "javap": "154..178"
+            },
+            {
+              "if": "lastMove==ENFEEBLING_SPORES",
+              "to": "CHOMP",
+              "javap": "181..213"
+            },
+            {
+              "if": "always",
+              "to": "ENFEEBLING_SPORES",
+              "javap": "216..229"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "CHOMP": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 7,
+          "damage_a2": 8,
+          "hits": 3,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "ENFEEBLING_SPORES": {
+          "byte": 2,
+          "intent": "STRONG_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_frail": 2,
+          "player_weak": 2,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Centurion",
+      "aliases": [],
+      "hp": {
+        "base": [
+          76,
+          80
+        ],
+        "a7": [
+          78,
+          83
+        ]
+      },
+      "externalDependsOn": [
+        "aliveAllies"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll>=65 && lastTwoMoves!=DEFEND_ALLY && lastTwoMoves!=FURY && aliveAllies>0",
+              "to": "DEFEND_ALLY",
+              "javap": "0..89"
+            },
+            {
+              "if": "roll>=65 && lastTwoMoves!=DEFEND_ALLY && lastTwoMoves!=FURY",
+              "to": "FURY",
+              "javap": "90..117"
+            },
+            {
+              "if": "lastTwoMoves!=SLASH",
+              "to": "SLASH",
+              "javap": "118..148"
+            },
+            {
+              "if": "aliveAllies>0",
+              "to": "DEFEND_ALLY",
+              "javap": "149..216"
+            },
+            {
+              "if": "always",
+              "to": "FURY",
+              "javap": "217..244"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "SLASH": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 12,
+          "damage_a2": 14,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "DEFEND_ALLY": {
+          "byte": 2,
+          "intent": "DEFEND",
+          "damage": 0,
+          "hits": 0,
+          "block": 15,
+          "block_a17": 20,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "FURY": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 6,
+          "damage_a2": 7,
+          "hits": 3,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Healer",
+      "aliases": [
+        "Mystic"
+      ],
+      "hp": {
+        "base": [
+          48,
+          56
+        ],
+        "a7": [
+          50,
+          58
+        ]
+      },
+      "externalDependsOn": [
+        "teamMissingHp"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "asc>=17 && teamMissingHp>20 && lastTwoMoves!=HEAL",
+              "to": "HEAL",
+              "javap": "65..95"
+            },
+            {
+              "if": "asc<17 && teamMissingHp>15 && lastTwoMoves!=HEAL",
+              "to": "HEAL",
+              "javap": "96..118"
+            },
+            {
+              "if": "asc>=17 && roll>=40 && lastMove!=ATTACK_DEBUFF",
+              "to": "ATTACK_DEBUFF",
+              "javap": "119..163"
+            },
+            {
+              "if": "asc<17 && roll>=40 && lastTwoMoves!=ATTACK_DEBUFF",
+              "to": "ATTACK_DEBUFF",
+              "javap": "164..200"
+            },
+            {
+              "if": "lastTwoMoves!=BUFF",
+              "to": "BUFF",
+              "javap": "201..217"
+            },
+            {
+              "if": "always",
+              "to": "ATTACK_DEBUFF",
+              "javap": "218..240"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "ATTACK_DEBUFF": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 8,
+          "damage_a2": 9,
+          "hits": 1,
+          "block": 0,
+          "player_frail": 2,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "HEAL": {
+          "byte": 2,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "BUFF": {
+          "byte": 3,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 2,
+              "amt_a2": 3,
+              "amt_a17": 4
+            }
+          ],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "GremlinLeader",
+      "aliases": [],
+      "hp": {
+        "base": [
+          140,
+          148
+        ],
+        "a8": [
+          145,
+          155
+        ]
+      },
+      "externalDependsOn": [
+        "spawnedMinionSlots"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "aliveAllies==0 && roll<75 && lastMove!=RALLY",
+              "to": "RALLY",
+              "javap": "0..32"
+            },
+            {
+              "if": "aliveAllies==0 && roll<75",
+              "to": "STAB",
+              "javap": "35..52"
+            },
+            {
+              "if": "aliveAllies==0 && lastMove!=STAB",
+              "to": "STAB",
+              "javap": "55..80"
+            },
+            {
+              "if": "aliveAllies==0",
+              "to": "RALLY",
+              "javap": "83..94"
+            },
+            {
+              "if": "aliveAllies==1 && roll<50 && lastMove!=RALLY",
+              "to": "RALLY",
+              "javap": "97..130"
+            },
+            {
+              "if": "aliveAllies==1 && roll<50",
+              "to": "reroll:50:99",
+              "javap": "133..147"
+            },
+            {
+              "if": "aliveAllies==1 && roll<80 && lastMove!=ENCOURAGE",
+              "to": "ENCOURAGE",
+              "javap": "150..172"
+            },
+            {
+              "if": "aliveAllies==1 && roll<80",
+              "to": "STAB",
+              "javap": "175..192"
+            },
+            {
+              "if": "aliveAllies==1 && lastMove!=STAB",
+              "to": "STAB",
+              "javap": "195..220"
+            },
+            {
+              "if": "aliveAllies==1",
+              "to": "reroll:0:80",
+              "javap": "223..236"
+            },
+            {
+              "if": "roll<66 && lastMove!=ENCOURAGE",
+              "to": "ENCOURAGE",
+              "javap": "239..269"
+            },
+            {
+              "if": "roll<66",
+              "to": "STAB",
+              "javap": "272..289"
+            },
+            {
+              "if": "lastMove!=STAB",
+              "to": "STAB",
+              "javap": "292..317"
+            },
+            {
+              "if": "always",
+              "to": "ENCOURAGE",
+              "javap": "320..328"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "RALLY": {
+          "byte": 2,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "ENCOURAGE": {
+          "byte": 3,
+          "intent": "DEFEND_BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 6,
+          "block_a17": 6,
+          "block_a19": 10,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 3,
+              "amt_a3": 4,
+              "amt_a18": 5
+            }
+          ],
+          "next": "ROOT"
+        },
+        "STAB": {
+          "byte": 4,
+          "intent": "ATTACK",
+          "damage": 6,
+          "hits": 3,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Champ",
+      "aliases": [],
+      "hp": {
+        "base": [
+          420,
+          420
+        ],
+        "a9": [
+          440,
+          440
+        ]
+      },
+      "externalDependsOn": [
+        "champForgeAndTauntCounter"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "hpBelowHalf",
+              "to": "ANGER",
+              "javap": "10..44"
+            },
+            {
+              "if": "asc>=19 && lastMove!=DEFENSIVE_STANCE && roll<=30",
+              "to": "DEFENSIVE_STANCE",
+              "javap": "146..200"
+            },
+            {
+              "if": "asc<19 && lastMove!=DEFENSIVE_STANCE && roll<=15",
+              "to": "DEFENSIVE_STANCE",
+              "javap": "201..247"
+            },
+            {
+              "if": "lastMove!=GLOAT && lastMove!=DEFENSIVE_STANCE && roll<=30",
+              "to": "GLOAT",
+              "javap": "248..278"
+            },
+            {
+              "if": "lastMove!=FACE_SLAP && roll<=55",
+              "to": "FACE_SLAP",
+              "javap": "279..318"
+            },
+            {
+              "if": "lastMove!=HEAVY_SLASH",
+              "to": "HEAVY_SLASH",
+              "javap": "319..349"
+            },
+            {
+              "if": "always",
+              "to": "FACE_SLAP",
+              "javap": "352..377"
+            }
+          ]
+        },
+        {
+          "node": "PHASE2",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "lastMove!=EXECUTE && lastMoveBefore!=EXECUTE",
+              "to": "EXECUTE",
+              "javap": "45..115"
+            },
+            {
+              "if": "asc>=19 && lastMove!=DEFENSIVE_STANCE && roll<=30",
+              "to": "DEFENSIVE_STANCE",
+              "javap": "146..200"
+            },
+            {
+              "if": "asc<19 && lastMove!=DEFENSIVE_STANCE && roll<=15",
+              "to": "DEFENSIVE_STANCE",
+              "javap": "201..247"
+            },
+            {
+              "if": "lastMove!=GLOAT && lastMove!=DEFENSIVE_STANCE && roll<=30",
+              "to": "GLOAT",
+              "javap": "248..278"
+            },
+            {
+              "if": "lastMove!=FACE_SLAP && roll<=55",
+              "to": "FACE_SLAP",
+              "javap": "279..318"
+            },
+            {
+              "if": "lastMove!=HEAVY_SLASH",
+              "to": "HEAVY_SLASH",
+              "javap": "319..349"
+            },
+            {
+              "if": "always",
+              "to": "FACE_SLAP",
+              "javap": "352..377"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "HEAVY_SLASH": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 16,
+          "damage_a4": 18,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "DEFENSIVE_STANCE": {
+          "byte": 2,
+          "intent": "DEFEND_BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 15,
+          "block_a9": 18,
+          "block_a19": 20,
+          "powers": [
+            {
+              "id": "Metallicize",
+              "amt": 5,
+              "amt_a9": 6,
+              "amt_a19": 7
+            }
+          ],
+          "next": "ROOT"
+        },
+        "EXECUTE": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 10,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "PHASE2"
+        },
+        "FACE_SLAP": {
+          "byte": 4,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 12,
+          "damage_a4": 14,
+          "hits": 1,
+          "block": 0,
+          "player_frail": 2,
+          "player_vuln": 2,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "GLOAT": {
+          "byte": 5,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 2,
+              "amt_a4": 3,
+              "amt_a19": 4
+            }
+          ],
+          "next": "ROOT"
+        },
+        "TAUNT": {
+          "byte": 6,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 2,
+          "player_vuln": 2,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "ANGER": {
+          "byte": 7,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 6,
+              "amt_a4": 9,
+              "amt_a19": 12
+            }
+          ],
+          "next": "PHASE2"
+        }
+      }
+    },
+    {
+      "id": "BronzeAutomaton",
+      "aliases": [],
+      "hp": {
+        "base": [
+          300,
+          300
+        ],
+        "a9": [
+          320,
+          320
+        ]
+      },
+      "opening": {
+        "move": "SPAWN_ORBS"
+      },
+      "externalDependsOn": [
+        "spawnedOrbs"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [
+            "spawnedOrbs"
+          ],
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "SPAWN_ORBS",
+              "javap": "0..20"
+            },
+            {
+              "if": "lastMove==HYPER_BEAM && asc>=19",
+              "to": "BOOST",
+              "javap": "60..84"
+            },
+            {
+              "if": "lastMove==HYPER_BEAM",
+              "to": "STUNNED",
+              "javap": "85..93"
+            },
+            {
+              "if": "lastMove==SPAWN_ORBS",
+              "to": "FLAIL",
+              "javap": "94..142"
+            },
+            {
+              "if": "lastMove==STUNNED",
+              "to": "FLAIL",
+              "javap": "94..142"
+            },
+            {
+              "if": "lastMove==BOOST",
+              "to": "FLAIL",
+              "javap": "94..142"
+            },
+            {
+              "if": "always",
+              "to": "BOOST",
+              "javap": "145..163"
+            }
+          ]
+        },
+        {
+          "node": "C1_FLAIL",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [],
+          "cases": [
+            {
+              "if": "always",
+              "to": "FLAIL_1",
+              "javap": "118..142"
+            }
+          ]
+        },
+        {
+          "node": "C2_BOOST",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [],
+          "cases": [
+            {
+              "if": "always",
+              "to": "BOOST_1",
+              "javap": "145..163"
+            }
+          ]
+        },
+        {
+          "node": "C3_FLAIL",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [],
+          "cases": [
+            {
+              "if": "always",
+              "to": "FLAIL_2",
+              "javap": "118..142"
+            }
+          ]
+        },
+        {
+          "node": "C4_BOOST",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [],
+          "cases": [
+            {
+              "if": "always",
+              "to": "BOOST_2",
+              "javap": "145..163"
+            }
+          ]
+        },
+        {
+          "node": "C5_BEAM",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [],
+          "cases": [
+            {
+              "if": "always",
+              "to": "HYPER_BEAM",
+              "javap": "21..59"
+            }
+          ]
+        },
+        {
+          "node": "C6_AFTER_BEAM",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [],
+          "cases": [
+            {
+              "if": "asc>=19",
+              "to": "BOOST_AFTER_BEAM",
+              "javap": "60..84"
+            },
+            {
+              "if": "always",
+              "to": "STUNNED",
+              "javap": "85..93"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "SPAWN_ORBS": {
+          "byte": 4,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "C1_FLAIL"
+        },
+        "FLAIL": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 7,
+          "damage_a4": 8,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "C2_BOOST"
+        },
+        "FLAIL_1": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 7,
+          "damage_a4": 8,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "C2_BOOST"
+        },
+        "BOOST_1": {
+          "byte": 5,
+          "intent": "DEFEND_BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 9,
+          "block_a9": 12,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 3,
+              "amt_a4": 4
+            }
+          ],
+          "next": "C3_FLAIL"
+        },
+        "FLAIL_2": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 7,
+          "damage_a4": 8,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "C4_BOOST"
+        },
+        "BOOST_2": {
+          "byte": 5,
+          "intent": "DEFEND_BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 9,
+          "block_a9": 12,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 3,
+              "amt_a4": 4
+            }
+          ],
+          "next": "C5_BEAM"
+        },
+        "HYPER_BEAM": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 45,
+          "damage_a4": 50,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "C6_AFTER_BEAM"
+        },
+        "STUNNED": {
+          "byte": 3,
+          "intent": "STUN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "C1_FLAIL"
+        },
+        "BOOST_AFTER_BEAM": {
+          "byte": 5,
+          "intent": "DEFEND_BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 9,
+          "block_a9": 12,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 3,
+              "amt_a4": 4
+            }
+          ],
+          "next": "C1_FLAIL"
+        },
+        "BOOST": {
+          "byte": 5,
+          "intent": "DEFEND_BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 9,
+          "block_a9": 12,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 3,
+              "amt_a4": 4
+            }
+          ],
+          "next": "C3_FLAIL"
+        }
+      }
+    },
+    {
+      "id": "TheCollector",
+      "aliases": [],
+      "hp": {
+        "base": [
+          282,
+          282
+        ],
+        "a9": [
+          300,
+          300
+        ]
+      },
+      "opening": {
+        "move": "SPAWN"
+      },
+      "externalDependsOn": [
+        "minionDeadCount",
+        "collectorUltCounter"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "SPAWN",
+              "javap": "0..15"
+            },
+            {
+              "if": "roll<=25 && aliveAllies<2 && lastMove!=REVIVE",
+              "to": "REVIVE",
+              "javap": "40..69"
+            },
+            {
+              "if": "roll<=70 && lastTwoMoves!=FIREBALL",
+              "to": "FIREBALL",
+              "javap": "70..106"
+            },
+            {
+              "if": "lastMove!=BUFF",
+              "to": "BUFF",
+              "javap": "107..123"
+            },
+            {
+              "if": "always",
+              "to": "FIREBALL",
+              "javap": "126..148"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "SPAWN": {
+          "byte": 1,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "FIREBALL": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 18,
+          "damage_a4": 21,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "BUFF": {
+          "byte": 3,
+          "intent": "DEFEND_BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 15,
+          "block_a9": 18,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 3,
+              "amt_a4": 4,
+              "amt_a19": 5
+            }
+          ],
+          "next": "ROOT"
+        },
+        "MEGA_DEBUFF": {
+          "byte": 4,
+          "intent": "STRONG_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 3,
+          "player_vuln": 3,
+          "player_frail": 3,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "REVIVE": {
+          "byte": 5,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "TimeEater",
+      "aliases": [],
+      "hp": {
+        "base": [
+          456,
+          456
+        ],
+        "a9": [
+          480,
+          480
+        ]
+      },
+      "externalDependsOn": [
+        "selfHpPercent"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "hpBelowHalf",
+              "to": "HASTE",
+              "javap": "0..33"
+            },
+            {
+              "if": "roll<45 && lastTwoMoves!=REVERBERATE",
+              "to": "REVERBERATE",
+              "javap": "34..72"
+            },
+            {
+              "if": "roll<45",
+              "to": "reroll:50:99",
+              "javap": "73..87"
+            },
+            {
+              "if": "roll<80 && lastMove!=HEAD_SLAM",
+              "to": "HEAD_SLAM",
+              "javap": "88..124"
+            },
+            {
+              "if": "roll<80 && randomBoolean(0.66)",
+              "to": "REVERBERATE",
+              "javap": "125..160"
+            },
+            {
+              "if": "roll<80",
+              "to": "RIPPLE",
+              "javap": "161..169"
+            },
+            {
+              "if": "lastMove!=RIPPLE",
+              "to": "RIPPLE",
+              "javap": "170..186"
+            },
+            {
+              "if": "always",
+              "to": "reroll:0:74",
+              "javap": "187..199"
+            }
+          ]
+        },
+        {
+          "node": "POST_HASTE",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<45 && lastTwoMoves!=REVERBERATE",
+              "to": "REVERBERATE",
+              "javap": "34..72"
+            },
+            {
+              "if": "roll<45",
+              "to": "reroll:50:99",
+              "javap": "73..87"
+            },
+            {
+              "if": "roll<80 && lastMove!=HEAD_SLAM",
+              "to": "HEAD_SLAM",
+              "javap": "88..124"
+            },
+            {
+              "if": "roll<80 && randomBoolean(0.66)",
+              "to": "REVERBERATE",
+              "javap": "125..160"
+            },
+            {
+              "if": "roll<80",
+              "to": "RIPPLE",
+              "javap": "161..169"
+            },
+            {
+              "if": "lastMove!=RIPPLE",
+              "to": "RIPPLE",
+              "javap": "170..186"
+            },
+            {
+              "if": "always",
+              "to": "reroll:0:74",
+              "javap": "187..199"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "REVERBERATE": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 7,
+          "damage_a4": 8,
+          "hits": 3,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "RIPPLE": {
+          "byte": 3,
+          "intent": "DEFEND_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 20,
+          "player_vuln": 1,
+          "player_weak": 1,
+          "player_frail": 1,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "HEAD_SLAM": {
+          "byte": 4,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 26,
+          "damage_a4": 32,
+          "hits": 1,
+          "block": 0,
+          "add_slimed": 2,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "HASTE": {
+          "byte": 5,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "block_a19": 32,
+          "powers": [],
+          "next": "POST_HASTE"
+        }
+      }
+    },
+    {
+      "id": "AwakenedOne",
+      "aliases": [],
+      "hp": {
+        "base": [
+          300,
+          300
+        ],
+        "a9": [
+          320,
+          320
+        ]
+      },
+      "opening": {
+        "move": "SLASH"
+      },
+      "externalDependsOn": [
+        "form2ReviveOnDeath"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [
+            "form2ReviveOnDeath"
+          ],
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "SLASH",
+              "javap": "7..29"
+            },
+            {
+              "if": "roll<25 && lastMove!=SOUL_STRIKE",
+              "to": "SOUL_STRIKE",
+              "javap": "30..59"
+            },
+            {
+              "if": "roll<25",
+              "to": "SLASH",
+              "javap": "62..72"
+            },
+            {
+              "if": "lastTwoMoves!=SLASH",
+              "to": "SLASH",
+              "javap": "75..93"
+            },
+            {
+              "if": "always",
+              "to": "SOUL_STRIKE",
+              "javap": "96..111"
+            }
+          ]
+        },
+        {
+          "node": "FORM2",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [],
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "DARK_ECHO",
+              "javap": "114..134"
+            },
+            {
+              "if": "roll<50 && lastTwoMoves!=SLUDGE",
+              "to": "SLUDGE",
+              "javap": "135..164"
+            },
+            {
+              "if": "roll<50",
+              "to": "TACKLE",
+              "javap": "167..180"
+            },
+            {
+              "if": "lastTwoMoves!=TACKLE",
+              "to": "TACKLE",
+              "javap": "183..205"
+            },
+            {
+              "if": "always",
+              "to": "SLUDGE",
+              "javap": "208..222"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "SLASH": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 20,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "SOUL_STRIKE": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 6,
+          "hits": 4,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "DARK_ECHO": {
+          "byte": 5,
+          "intent": "ATTACK",
+          "damage": 40,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "FORM2"
+        },
+        "SLUDGE": {
+          "byte": 6,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 18,
+          "hits": 1,
+          "block": 0,
+          "add_void": 1,
+          "powers": [],
+          "next": "FORM2"
+        },
+        "TACKLE": {
+          "byte": 8,
+          "intent": "ATTACK",
+          "damage": 10,
+          "hits": 3,
+          "block": 0,
+          "powers": [],
+          "next": "FORM2"
+        }
+      }
+    },
+    {
+      "id": "Donu",
+      "aliases": [],
+      "hp": {
+        "base": [
+          250,
+          250
+        ],
+        "a9": [
+          265,
+          265
+        ]
+      },
+      "opening": {
+        "move": "CIRCLE_OF_POWER"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "CIRCLE_OF_POWER",
+              "javap": "0..45"
+            },
+            {
+              "if": "lastMove==CIRCLE_OF_POWER",
+              "to": "BEAM",
+              "javap": "7..31"
+            },
+            {
+              "if": "always",
+              "to": "CIRCLE_OF_POWER",
+              "javap": "34..45"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "BEAM": {
+          "byte": 0,
+          "intent": "ATTACK",
+          "damage": 10,
+          "damage_a4": 12,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "CIRCLE_OF_POWER": {
+          "byte": 2,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 3
+            }
+          ],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Deca",
+      "aliases": [],
+      "hp": {
+        "base": [
+          250,
+          250
+        ],
+        "a9": [
+          265,
+          265
+        ]
+      },
+      "opening": {
+        "move": "BEAM"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "BEAM",
+              "javap": "0..31"
+            },
+            {
+              "if": "lastMove==BEAM",
+              "to": "SQUARE_OF_PROTECTION",
+              "javap": "34..61"
+            },
+            {
+              "if": "always",
+              "to": "BEAM",
+              "javap": "7..31"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "BEAM": {
+          "byte": 0,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 10,
+          "damage_a4": 12,
+          "hits": 2,
+          "block": 0,
+          "add_dazed": 2,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "SQUARE_OF_PROTECTION": {
+          "byte": 2,
+          "intent": "DEFEND_BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 16,
+          "powers": [
+            {
+              "id": "Plated Armor",
+              "amt": 0,
+              "amt_a19": 3
+            }
+          ],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "CorruptHeart",
+      "aliases": [],
+      "hp": {
+        "base": [
+          750,
+          750
+        ],
+        "a9": [
+          800,
+          800
+        ]
+      },
+      "opening": {
+        "move": "DEBILITATE"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "DEBILITATE",
+              "javap": "0..20"
+            },
+            {
+              "if": "randomBoolean()",
+              "to": "BLOOD_SHOTS_0",
+              "javap": "52..88"
+            },
+            {
+              "if": "always",
+              "to": "ECHO_0",
+              "javap": "91..113"
+            }
+          ]
+        },
+        {
+          "node": "PHASE_0",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "randomBoolean()",
+              "to": "BLOOD_SHOTS_0",
+              "javap": "52..88"
+            },
+            {
+              "if": "always",
+              "to": "ECHO_0",
+              "javap": "91..113"
+            }
+          ]
+        },
+        {
+          "node": "PHASE_1",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "lastMove!=ECHO_0 && lastMove!=ECHO",
+              "to": "ECHO_1",
+              "javap": "116..146"
+            },
+            {
+              "if": "always",
+              "to": "BLOOD_SHOTS_1",
+              "javap": "149..176"
+            }
+          ]
+        },
+        {
+          "node": "PHASE_2",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "BUFF",
+              "javap": "179..187"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "DEBILITATE": {
+          "byte": 3,
+          "intent": "STRONG_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_vuln": 2,
+          "player_weak": 2,
+          "player_frail": 2,
+          "add_dazed": 1,
+          "add_slimed": 1,
+          "add_wound": 1,
+          "add_burn": 1,
+          "add_void": 1,
+          "powers": [],
+          "next": "PHASE_0"
+        },
+        "BLOOD_SHOTS": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 2,
+          "hits": 12,
+          "hits_a4": 15,
+          "block": 0,
+          "powers": [],
+          "next": "PHASE_1"
+        },
+        "ECHO": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 40,
+          "damage_a4": 45,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "PHASE_1"
+        },
+        "BLOOD_SHOTS_0": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 2,
+          "hits": 12,
+          "hits_a4": 15,
+          "block": 0,
+          "powers": [],
+          "next": "PHASE_1"
+        },
+        "ECHO_0": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 40,
+          "damage_a4": 45,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "PHASE_1"
+        },
+        "BLOOD_SHOTS_1": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 2,
+          "hits": 12,
+          "hits_a4": 15,
+          "block": 0,
+          "powers": [],
+          "next": "PHASE_2"
+        },
+        "ECHO_1": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 40,
+          "damage_a4": 45,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "PHASE_2"
+        },
+        "BUFF": {
+          "byte": 4,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 2
+            }
+          ],
+          "next": "PHASE_0"
+        }
+      }
+    },
+    {
+      "id": "SpireShield",
+      "aliases": [],
+      "hp": {
+        "base": [
+          110,
+          110
+        ],
+        "a8": [
+          125,
+          125
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "randomBoolean()",
+              "to": "FORTIFY_0",
+              "javap": "32..49"
+            },
+            {
+              "if": "always",
+              "to": "BASH_0",
+              "javap": "52..74"
+            }
+          ]
+        },
+        {
+          "node": "PHASE_0",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "randomBoolean()",
+              "to": "FORTIFY_0",
+              "javap": "32..49"
+            },
+            {
+              "if": "always",
+              "to": "BASH_0",
+              "javap": "52..74"
+            }
+          ]
+        },
+        {
+          "node": "PHASE_1",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "lastMove!=BASH_0 && lastMove!=BASH",
+              "to": "BASH_1",
+              "javap": "77..107"
+            },
+            {
+              "if": "always",
+              "to": "FORTIFY_1",
+              "javap": "110..118"
+            }
+          ]
+        },
+        {
+          "node": "PHASE_2",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "SMASH",
+              "javap": "121..143"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "BASH": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 12,
+          "damage_a3": 14,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "PHASE_1"
+        },
+        "FORTIFY": {
+          "byte": 2,
+          "intent": "DEFEND",
+          "damage": 0,
+          "hits": 0,
+          "block": 30,
+          "powers": [],
+          "next": "PHASE_1"
+        },
+        "BASH_0": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 12,
+          "damage_a3": 14,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "PHASE_1"
+        },
+        "FORTIFY_0": {
+          "byte": 2,
+          "intent": "DEFEND",
+          "damage": 0,
+          "hits": 0,
+          "block": 30,
+          "powers": [],
+          "next": "PHASE_1"
+        },
+        "BASH_1": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 12,
+          "damage_a3": 14,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "PHASE_2"
+        },
+        "FORTIFY_1": {
+          "byte": 2,
+          "intent": "DEFEND",
+          "damage": 0,
+          "hits": 0,
+          "block": 30,
+          "powers": [],
+          "next": "PHASE_2"
+        },
+        "SMASH": {
+          "byte": 3,
+          "intent": "ATTACK_DEFEND",
+          "damage": 34,
+          "damage_a3": 38,
+          "hits": 1,
+          "block": 30,
+          "block_a19": 99,
+          "powers": [],
+          "next": "PHASE_0"
+        }
+      }
+    },
+    {
+      "id": "SpireSpear",
+      "aliases": [],
+      "hp": {
+        "base": [
+          160,
+          160
+        ],
+        "a8": [
+          180,
+          180
+        ]
+      },
+      "opening": {
+        "move": "BURN_STRIKE_0"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "lastMove!=BURN_STRIKE && lastMove!=BURN_STRIKE_0 && lastMove!=BURN_STRIKE_2",
+              "to": "BURN_STRIKE_0",
+              "javap": "32..64"
+            },
+            {
+              "if": "always",
+              "to": "PIERCER_0",
+              "javap": "67..75"
+            }
+          ]
+        },
+        {
+          "node": "PHASE_0",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "lastMove!=BURN_STRIKE && lastMove!=BURN_STRIKE_0 && lastMove!=BURN_STRIKE_2",
+              "to": "BURN_STRIKE_0",
+              "javap": "32..64"
+            },
+            {
+              "if": "always",
+              "to": "PIERCER_0",
+              "javap": "67..75"
+            }
+          ]
+        },
+        {
+          "node": "PHASE_1",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "SKEWER",
+              "javap": "78..105"
+            }
+          ]
+        },
+        {
+          "node": "PHASE_2",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "randomBoolean()",
+              "to": "PIERCER_2",
+              "javap": "108..125"
+            },
+            {
+              "if": "always",
+              "to": "BURN_STRIKE_2",
+              "javap": "128..152"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "BURN_STRIKE": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 5,
+          "damage_a3": 6,
+          "hits": 2,
+          "block": 0,
+          "add_burn": 2,
+          "powers": [],
+          "next": "PHASE_1"
+        },
+        "PIERCER": {
+          "byte": 2,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 2
+            }
+          ],
+          "next": "PHASE_1"
+        },
+        "BURN_STRIKE_0": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 5,
+          "damage_a3": 6,
+          "hits": 2,
+          "block": 0,
+          "add_burn": 2,
+          "powers": [],
+          "next": "PHASE_1"
+        },
+        "PIERCER_0": {
+          "byte": 2,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 2
+            }
+          ],
+          "next": "PHASE_1"
+        },
+        "SKEWER": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 10,
+          "hits": 3,
+          "hits_a3": 4,
+          "block": 0,
+          "powers": [],
+          "next": "PHASE_2"
+        },
+        "BURN_STRIKE_2": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 5,
+          "damage_a3": 6,
+          "hits": 2,
+          "block": 0,
+          "add_burn": 2,
+          "powers": [],
+          "next": "PHASE_0"
+        },
+        "PIERCER_2": {
+          "byte": 2,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 2
+            }
+          ],
+          "next": "PHASE_0"
+        }
+      }
+    },
+    {
+      "id": "AcidSlime_L",
+      "aliases": [],
+      "hp": {
+        "base": [
+          65,
+          69
+        ],
+        "a7": [
+          68,
+          72
+        ]
+      },
+      "externalDependsOn": [
+        "splitAtHalfHp"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "asc>=17 && roll<40 && lastTwoMoves==CORROSIVE_SPIT && randomBoolean(0.6)",
+              "to": "TACKLE",
+              "javap": "0..52"
+            },
+            {
+              "if": "asc>=17 && roll<40 && lastTwoMoves==CORROSIVE_SPIT",
+              "to": "LICK",
+              "javap": "55..69"
+            },
+            {
+              "if": "asc>=17 && roll<40",
+              "to": "CORROSIVE_SPIT",
+              "javap": "72..97"
+            },
+            {
+              "if": "asc>=17 && roll<70 && lastTwoMoves==TACKLE && randomBoolean(0.6)",
+              "to": "CORROSIVE_SPIT",
+              "javap": "100..150"
+            },
+            {
+              "if": "asc>=17 && roll<70 && lastTwoMoves==TACKLE",
+              "to": "LICK",
+              "javap": "153..164"
+            },
+            {
+              "if": "asc>=17 && roll<70",
+              "to": "TACKLE",
+              "javap": "167..189"
+            },
+            {
+              "if": "asc>=17 && lastMove==LICK && randomBoolean(0.4)",
+              "to": "CORROSIVE_SPIT",
+              "javap": "192..236"
+            },
+            {
+              "if": "asc>=17 && lastMove==LICK",
+              "to": "TACKLE",
+              "javap": "239..261"
+            },
+            {
+              "if": "asc>=17",
+              "to": "LICK",
+              "javap": "264..275"
+            },
+            {
+              "if": "roll<30 && lastTwoMoves==CORROSIVE_SPIT && randomBoolean()",
+              "to": "TACKLE",
+              "javap": "278..323"
+            },
+            {
+              "if": "roll<30 && lastTwoMoves==CORROSIVE_SPIT",
+              "to": "LICK",
+              "javap": "326..337"
+            },
+            {
+              "if": "roll<30",
+              "to": "CORROSIVE_SPIT",
+              "javap": "340..365"
+            },
+            {
+              "if": "roll<70 && lastMove==TACKLE && randomBoolean(0.4)",
+              "to": "CORROSIVE_SPIT",
+              "javap": "368..418"
+            },
+            {
+              "if": "roll<70 && lastMove==TACKLE",
+              "to": "LICK",
+              "javap": "421..432"
+            },
+            {
+              "if": "roll<70",
+              "to": "TACKLE",
+              "javap": "435..457"
+            },
+            {
+              "if": "lastTwoMoves==LICK && randomBoolean(0.4)",
+              "to": "CORROSIVE_SPIT",
+              "javap": "460..506"
+            },
+            {
+              "if": "lastTwoMoves==LICK",
+              "to": "TACKLE",
+              "javap": "509..531"
+            },
+            {
+              "if": "always",
+              "to": "LICK",
+              "javap": "534..545"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "CORROSIVE_SPIT": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 11,
+          "damage_a2": 12,
+          "hits": 1,
+          "block": 0,
+          "add_slimed": 2,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "TACKLE": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 16,
+          "damage_a2": 18,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "SPLIT": {
+          "byte": 3,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "LICK": {
+          "byte": 4,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 2,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "AcidSlime_M",
+      "aliases": [],
+      "hp": {
+        "base": [
+          28,
+          32
+        ],
+        "a7": [
+          29,
+          34
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "asc>=17 && roll<40 && lastTwoMoves==CORROSIVE_SPIT && randomBoolean()",
+              "to": "TACKLE",
+              "javap": "0..53"
+            },
+            {
+              "if": "asc>=17 && roll<40 && lastTwoMoves==CORROSIVE_SPIT",
+              "to": "LICK",
+              "javap": "56..67"
+            },
+            {
+              "if": "asc>=17 && roll<40",
+              "to": "CORROSIVE_SPIT",
+              "javap": "70..95"
+            },
+            {
+              "if": "asc>=17 && roll<80 && lastTwoMoves==TACKLE && randomBoolean(0.5)",
+              "to": "CORROSIVE_SPIT",
+              "javap": "98..148"
+            },
+            {
+              "if": "asc>=17 && roll<80 && lastTwoMoves==TACKLE",
+              "to": "LICK",
+              "javap": "151..162"
+            },
+            {
+              "if": "asc>=17 && roll<80",
+              "to": "TACKLE",
+              "javap": "165..187"
+            },
+            {
+              "if": "asc>=17 && lastMove==LICK && randomBoolean(0.4)",
+              "to": "CORROSIVE_SPIT",
+              "javap": "190..234"
+            },
+            {
+              "if": "asc>=17 && lastMove==LICK",
+              "to": "TACKLE",
+              "javap": "237..259"
+            },
+            {
+              "if": "asc>=17",
+              "to": "LICK",
+              "javap": "262..273"
+            },
+            {
+              "if": "roll<30 && lastTwoMoves==CORROSIVE_SPIT && randomBoolean()",
+              "to": "TACKLE",
+              "javap": "276..321"
+            },
+            {
+              "if": "roll<30 && lastTwoMoves==CORROSIVE_SPIT",
+              "to": "LICK",
+              "javap": "324..335"
+            },
+            {
+              "if": "roll<30",
+              "to": "CORROSIVE_SPIT",
+              "javap": "338..363"
+            },
+            {
+              "if": "roll<70 && lastMove==TACKLE && randomBoolean(0.4)",
+              "to": "CORROSIVE_SPIT",
+              "javap": "366..416"
+            },
+            {
+              "if": "roll<70 && lastMove==TACKLE",
+              "to": "LICK",
+              "javap": "419..430"
+            },
+            {
+              "if": "roll<70",
+              "to": "TACKLE",
+              "javap": "433..455"
+            },
+            {
+              "if": "lastTwoMoves==LICK && randomBoolean(0.4)",
+              "to": "CORROSIVE_SPIT",
+              "javap": "458..504"
+            },
+            {
+              "if": "lastTwoMoves==LICK",
+              "to": "TACKLE",
+              "javap": "507..529"
+            },
+            {
+              "if": "always",
+              "to": "LICK",
+              "javap": "532..541"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "CORROSIVE_SPIT": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 7,
+          "damage_a2": 8,
+          "hits": 1,
+          "block": 0,
+          "add_slimed": 1,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "TACKLE": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 10,
+          "damage_a2": 12,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "LICK": {
+          "byte": 4,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 1,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "ApologySlime",
+      "aliases": [],
+      "hp": {
+        "base": [
+          8,
+          12
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "randomBoolean()",
+              "to": "TACKLE",
+              "javap": "0..31"
+            },
+            {
+              "if": "always",
+              "to": "LICK",
+              "javap": "34..42"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "TACKLE": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 3,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "LICK",
+          "consumes_roll": false
+        },
+        "LICK": {
+          "byte": 2,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 1,
+          "powers": [],
+          "next": "TACKLE",
+          "consumes_roll": false
+        }
+      }
+    },
+    {
+      "id": "GremlinFat",
+      "aliases": [],
+      "hp": {
+        "base": [
+          13,
+          17
+        ],
+        "a7": [
+          14,
+          18
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "SMASH",
+              "javap": "0..22"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "SMASH": {
+          "byte": 2,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 4,
+          "damage_a2": 5,
+          "hits": 1,
+          "block": 0,
+          "player_weak": 1,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "GremlinThief",
+      "aliases": [],
+      "hp": {
+        "base": [
+          10,
+          14
+        ],
+        "a7": [
+          11,
+          15
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "PUNKTURE",
+              "javap": "0..22"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "PUNKTURE": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 9,
+          "damage_a2": 10,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "GremlinTsundere",
+      "aliases": [
+        "ShieldGremlin"
+      ],
+      "hp": {
+        "base": [
+          12,
+          15
+        ],
+        "a7": [
+          13,
+          17
+        ]
+      },
+      "externalDependsOn": [
+        "aliveAllies"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "aliveAllies>0",
+              "to": "PROTECT",
+              "javap": "0..14"
+            },
+            {
+              "if": "always",
+              "to": "SHIELD_BASH",
+              "javap": "takeTurn:alone"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "PROTECT": {
+          "byte": 1,
+          "intent": "DEFEND",
+          "damage": 0,
+          "hits": 0,
+          "block": 7,
+          "block_a17": 11,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "SHIELD_BASH": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 6,
+          "damage_a2": 8,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "GremlinWarrior",
+      "aliases": [],
+      "hp": {
+        "base": [
+          20,
+          24
+        ],
+        "a7": [
+          21,
+          25
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "SCRATCH",
+              "javap": "0..22"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "SCRATCH": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 4,
+          "damage_a2": 5,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "GremlinWizard",
+      "aliases": [],
+      "hp": {
+        "base": [
+          21,
+          25
+        ],
+        "a7": [
+          22,
+          26
+        ]
+      },
+      "opening": {
+        "move": "CHARGE_1"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "CHARGE_1",
+              "javap": "getMove:0..13"
+            }
+          ]
+        },
+        {
+          "node": "C1",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "CHARGE_2",
+              "javap": "takeTurn:42..136"
+            }
+          ]
+        },
+        {
+          "node": "C2",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "ULTIMATE_BLAST",
+              "javap": "takeTurn:136..164"
+            }
+          ]
+        },
+        {
+          "node": "POST_BLAST",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "asc>=17",
+              "to": "ULTIMATE_BLAST",
+              "javap": "takeTurn:253..285"
+            },
+            {
+              "if": "always",
+              "to": "CHARGE_0",
+              "javap": "takeTurn:295..301"
+            }
+          ]
+        },
+        {
+          "node": "C0",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "CHARGE_1",
+              "javap": "takeTurn:190..208"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "CHARGE": {
+          "byte": 2,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "C1",
+          "consumes_roll": false
+        },
+        "CHARGE_0": {
+          "byte": 2,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "C0",
+          "consumes_roll": false
+        },
+        "CHARGE_1": {
+          "byte": 2,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "C1",
+          "consumes_roll": false
+        },
+        "CHARGE_2": {
+          "byte": 2,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "C2",
+          "consumes_roll": false
+        },
+        "ULTIMATE_BLAST": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 25,
+          "damage_a2": 30,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "POST_BLAST",
+          "consumes_roll": false
+        }
+      }
+    },
+    {
+      "id": "Hexaghost",
+      "aliases": [],
+      "hp": {
+        "base": [
+          250,
+          250
+        ],
+        "a9": [
+          264,
+          264
+        ]
+      },
+      "opening": {
+        "move": "ACTIVATE"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "ACTIVATE",
+              "javap": "getMove:0..14"
+            }
+          ]
+        },
+        {
+          "node": "T2_DIVIDER",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "DIVIDER",
+              "javap": "takeTurn:activate"
+            }
+          ]
+        },
+        {
+          "node": "ORB_0",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "SEAR_0",
+              "javap": "changeState:orb0"
+            }
+          ]
+        },
+        {
+          "node": "ORB_1",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "TACKLE_1",
+              "javap": "changeState:orb1"
+            }
+          ]
+        },
+        {
+          "node": "ORB_2",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "SEAR_2",
+              "javap": "changeState:orb2"
+            }
+          ]
+        },
+        {
+          "node": "ORB_3",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "INFLAME",
+              "javap": "changeState:orb3"
+            }
+          ]
+        },
+        {
+          "node": "ORB_4",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "TACKLE_4",
+              "javap": "changeState:orb4"
+            }
+          ]
+        },
+        {
+          "node": "ORB_5",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "SEAR_5",
+              "javap": "changeState:orb5"
+            }
+          ]
+        },
+        {
+          "node": "ORB_6",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "INFERNO",
+              "javap": "changeState:orb6"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "ACTIVATE": {
+          "byte": 5,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "T2_DIVIDER",
+          "consumes_roll": false
+        },
+        "DIVIDER": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 6,
+          "use_base_attack0": true,
+          "hits": 6,
+          "block": 0,
+          "powers": [],
+          "next": "ORB_0",
+          "consumes_roll": false
+        },
+        "SEAR": {
+          "byte": 4,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 6,
+          "hits": 1,
+          "block": 0,
+          "add_burn": 1,
+          "powers": [],
+          "next": "ORB_1",
+          "consumes_roll": false
+        },
+        "SEAR_0": {
+          "byte": 4,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 6,
+          "hits": 1,
+          "block": 0,
+          "add_burn": 1,
+          "powers": [],
+          "next": "ORB_1",
+          "consumes_roll": false
+        },
+        "TACKLE": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 5,
+          "damage_a4": 6,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "ORB_2",
+          "consumes_roll": false
+        },
+        "TACKLE_1": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 5,
+          "damage_a4": 6,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "ORB_2",
+          "consumes_roll": false
+        },
+        "SEAR_2": {
+          "byte": 4,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 6,
+          "hits": 1,
+          "block": 0,
+          "add_burn": 1,
+          "powers": [],
+          "next": "ORB_3",
+          "consumes_roll": false
+        },
+        "INFLAME": {
+          "byte": 3,
+          "intent": "DEFEND_BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 12,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 2,
+              "amt_a19": 3
+            }
+          ],
+          "next": "ORB_4",
+          "consumes_roll": false
+        },
+        "TACKLE_4": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 5,
+          "damage_a4": 6,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "ORB_5",
+          "consumes_roll": false
+        },
+        "SEAR_5": {
+          "byte": 4,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 6,
+          "hits": 1,
+          "block": 0,
+          "add_burn": 1,
+          "powers": [],
+          "next": "ORB_6",
+          "consumes_roll": false
+        },
+        "INFERNO": {
+          "byte": 6,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 2,
+          "damage_a4": 3,
+          "hits": 6,
+          "block": 0,
+          "add_burn": 3,
+          "powers": [],
+          "next": "ORB_0",
+          "consumes_roll": false
+        }
+      }
+    },
+    {
+      "id": "Looter",
+      "aliases": [],
+      "hp": {
+        "base": [
+          44,
+          48
+        ],
+        "a7": [
+          46,
+          50
+        ]
+      },
+      "opening": {
+        "move": "MUG_1"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "MUG_1",
+              "javap": "getMove:0..22"
+            }
+          ]
+        },
+        {
+          "node": "TURN_2",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "MUG_2",
+              "javap": "takeTurn:220..248"
+            }
+          ]
+        },
+        {
+          "node": "TURN_3",
+          "type": "random_bool",
+          "cases": [
+            {
+              "if": "randomBoolean(0.5)",
+              "to": "SMOKE_BOMB",
+              "javap": "takeTurn:151..171"
+            },
+            {
+              "if": "always",
+              "to": "LUNGE",
+              "javap": "takeTurn:180..208"
+            }
+          ]
+        },
+        {
+          "node": "POST_LUNGE",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "SMOKE_BOMB",
+              "javap": "takeTurn:313..335"
+            }
+          ]
+        },
+        {
+          "node": "POST_SMOKE",
+          "type": "fixed",
+          "externalDependsOn": [
+            "enemyEscape"
+          ],
+          "cases": [
+            {
+              "if": "always",
+              "to": "ESCAPE",
+              "javap": "takeTurn:384..393"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "MUG": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 10,
+          "damage_a2": 11,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TURN_2",
+          "consumes_roll": false
+        },
+        "MUG_1": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 10,
+          "damage_a2": 11,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TURN_2",
+          "consumes_roll": false
+        },
+        "MUG_2": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 10,
+          "damage_a2": 11,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TURN_3",
+          "consumes_roll": false
+        },
+        "LUNGE": {
+          "byte": 4,
+          "intent": "ATTACK",
+          "damage": 12,
+          "damage_a2": 14,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "POST_LUNGE",
+          "consumes_roll": false
+        },
+        "SMOKE_BOMB": {
+          "byte": 2,
+          "intent": "DEFEND",
+          "damage": 0,
+          "hits": 0,
+          "block": 6,
+          "powers": [],
+          "next": "POST_SMOKE",
+          "consumes_roll": false
+        },
+        "ESCAPE": {
+          "byte": 3,
+          "intent": "ESCAPE",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "POST_SMOKE",
+          "consumes_roll": false
+        }
+      }
+    },
+    {
+      "id": "SlimeBoss",
+      "aliases": [],
+      "hp": {
+        "base": [
+          140,
+          140
+        ],
+        "a9": [
+          150,
+          150
+        ]
+      },
+      "opening": {
+        "move": "GOOP_SPRAY"
+      },
+      "externalDependsOn": [
+        "splitAtHalfHp"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "GOOP_SPRAY",
+              "javap": "getMove:0..13"
+            }
+          ]
+        },
+        {
+          "node": "GOOP_NODE",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "GOOP_SPRAY",
+              "javap": "takeTurn:slam->goop"
+            }
+          ]
+        },
+        {
+          "node": "PREP",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "PREPARING",
+              "javap": "takeTurn:goop->prep"
+            }
+          ]
+        },
+        {
+          "node": "SLAM_NODE",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "SLAM",
+              "javap": "takeTurn:prep->slam"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "GOOP_SPRAY": {
+          "byte": 4,
+          "intent": "STRONG_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "add_slimed": 3,
+          "powers": [],
+          "next": "PREP",
+          "consumes_roll": false
+        },
+        "PREPARING": {
+          "byte": 2,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "SLAM_NODE",
+          "consumes_roll": false
+        },
+        "SLAM": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 35,
+          "damage_a4": 38,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "GOOP_NODE",
+          "consumes_roll": false
+        },
+        "SPLIT": {
+          "byte": 3,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "GOOP_NODE",
+          "consumes_roll": false
+        }
+      }
+    },
+    {
+      "id": "SpikeSlime_L",
+      "aliases": [],
+      "hp": {
+        "base": [
+          64,
+          70
+        ],
+        "a7": [
+          67,
+          73
+        ]
+      },
+      "externalDependsOn": [
+        "splitAtHalfHp"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "asc>=17 && roll<30 && lastTwoMoves==FLAME_TACKLE",
+              "to": "LICK",
+              "javap": "0..33"
+            },
+            {
+              "if": "asc>=17 && roll<30",
+              "to": "FLAME_TACKLE",
+              "javap": "36..58"
+            },
+            {
+              "if": "asc>=17 && lastMove==LICK",
+              "to": "FLAME_TACKLE",
+              "javap": "61..91"
+            },
+            {
+              "if": "asc>=17",
+              "to": "LICK",
+              "javap": "94..105"
+            },
+            {
+              "if": "roll<30 && lastTwoMoves==FLAME_TACKLE",
+              "to": "LICK",
+              "javap": "108..133"
+            },
+            {
+              "if": "roll<30",
+              "to": "FLAME_TACKLE",
+              "javap": "136..158"
+            },
+            {
+              "if": "lastTwoMoves==LICK",
+              "to": "FLAME_TACKLE",
+              "javap": "161..191"
+            },
+            {
+              "if": "always",
+              "to": "LICK",
+              "javap": "194..205"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "FLAME_TACKLE": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 16,
+          "damage_a2": 18,
+          "hits": 1,
+          "block": 0,
+          "add_slimed": 2,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "SPLIT": {
+          "byte": 3,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "LICK": {
+          "byte": 4,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_frail": 2,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "TheGuardian",
+      "aliases": [],
+      "hp": {
+        "base": [
+          240,
+          240
+        ],
+        "a9": [
+          250,
+          250
+        ]
+      },
+      "opening": {
+        "move": "CHARGING_UP"
+      },
+      "externalDependsOn": [
+        "modeShiftDamageThreshold"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "CHARGING_UP",
+              "javap": "getMove:0..16"
+            }
+          ]
+        },
+        {
+          "node": "OPEN_CHARGE",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "CHARGING_UP",
+              "javap": "useWhirlwind:119..124"
+            }
+          ]
+        },
+        {
+          "node": "OPEN_BASH",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "FIERCE_BASH",
+              "javap": "useChargeUp:60..78"
+            }
+          ]
+        },
+        {
+          "node": "OPEN_VENT",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "VENT_STEAM",
+              "javap": "useFierceBash:48..53"
+            }
+          ]
+        },
+        {
+          "node": "OPEN_WHIRL",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "WHIRLWIND",
+              "javap": "useVentSteam:76..89"
+            }
+          ]
+        },
+        {
+          "node": "DEF_ROLL",
+          "type": "fixed",
+          "externalDependsOn": [],
+          "cases": [
+            {
+              "if": "always",
+              "to": "ROLL_ATTACK",
+              "javap": "useCloseUp:87..105"
+            }
+          ]
+        },
+        {
+          "node": "DEF_SLAM",
+          "type": "fixed",
+          "externalDependsOn": [],
+          "cases": [
+            {
+              "if": "always",
+              "to": "TWIN_SLAM",
+              "javap": "useRollAttack:48..58"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "CHARGING_UP": {
+          "byte": 6,
+          "intent": "DEFEND",
+          "damage": 0,
+          "hits": 0,
+          "block": 9,
+          "powers": [],
+          "next": "OPEN_BASH",
+          "consumes_roll": false
+        },
+        "FIERCE_BASH": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 32,
+          "damage_a4": 36,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "OPEN_VENT",
+          "consumes_roll": false
+        },
+        "VENT_STEAM": {
+          "byte": 7,
+          "intent": "STRONG_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 2,
+          "player_vuln": 2,
+          "powers": [],
+          "next": "OPEN_WHIRL",
+          "consumes_roll": false
+        },
+        "WHIRLWIND": {
+          "byte": 5,
+          "intent": "ATTACK",
+          "damage": 5,
+          "hits": 4,
+          "block": 0,
+          "powers": [],
+          "next": "OPEN_CHARGE",
+          "consumes_roll": false
+        },
+        "DEFENSIVE_MODE": {
+          "byte": 1,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Sharp Hide",
+              "amt": 3,
+              "amt_a19": 4
+            }
+          ],
+          "next": "DEF_ROLL",
+          "consumes_roll": false
+        },
+        "ROLL_ATTACK": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 9,
+          "damage_a4": 10,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "DEF_SLAM",
+          "consumes_roll": false
+        },
+        "TWIN_SLAM": {
+          "byte": 4,
+          "intent": "ATTACK_BUFF",
+          "damage": 8,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "OPEN_WHIRL",
+          "consumes_roll": false
+        }
+      }
+    },
+    {
+      "id": "BanditBear",
+      "aliases": [],
+      "hp": {
+        "base": [
+          38,
+          42
+        ],
+        "a7": [
+          40,
+          44
+        ]
+      },
+      "opening": {
+        "move": "BEAR_HUG"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "BEAR_HUG",
+              "javap": "getMove:0..14"
+            }
+          ]
+        },
+        {
+          "node": "LUNGE_NODE",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "LUNGE",
+              "javap": "takeTurn:hug->lunge"
+            }
+          ]
+        },
+        {
+          "node": "MAUL_NODE",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "MAUL",
+              "javap": "takeTurn:lunge->maul"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "BEAR_HUG": {
+          "byte": 2,
+          "intent": "STRONG_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "LUNGE_NODE",
+          "consumes_roll": false
+        },
+        "LUNGE": {
+          "byte": 3,
+          "intent": "ATTACK_DEFEND",
+          "damage": 9,
+          "damage_a2": 10,
+          "hits": 1,
+          "block": 9,
+          "powers": [],
+          "next": "MAUL_NODE",
+          "consumes_roll": false
+        },
+        "MAUL": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 18,
+          "damage_a2": 20,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "LUNGE_NODE",
+          "consumes_roll": false
+        }
+      }
+    },
+    {
+      "id": "BanditLeader",
+      "aliases": [],
+      "hp": {
+        "base": [
+          35,
+          39
+        ],
+        "a7": [
+          37,
+          41
+        ]
+      },
+      "opening": {
+        "move": "MOCK"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "MOCK",
+              "javap": "getMove:0..8"
+            }
+          ]
+        },
+        {
+          "node": "AGONY_NODE",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "AGONIZING_SLASH",
+              "javap": "takeTurn:136..159"
+            }
+          ]
+        },
+        {
+          "node": "CROSS_NODE",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "CROSS_SLASH",
+              "javap": "takeTurn:268..291"
+            }
+          ]
+        },
+        {
+          "node": "POST_CROSS",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "asc>=17",
+              "to": "AGONIZING_SLASH",
+              "javap": "takeTurn:361..370"
+            },
+            {
+              "if": "lastMoveBefore==CROSS_SLASH",
+              "to": "AGONIZING_SLASH",
+              "javap": "takeTurn:415..438"
+            },
+            {
+              "if": "always",
+              "to": "CROSS_SLASH",
+              "javap": "takeTurn:380..403"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "MOCK": {
+          "byte": 2,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "AGONY_NODE",
+          "consumes_roll": false
+        },
+        "AGONIZING_SLASH": {
+          "byte": 3,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 10,
+          "damage_a2": 12,
+          "hits": 1,
+          "block": 0,
+          "player_weak": 2,
+          "powers": [],
+          "next": "CROSS_NODE",
+          "consumes_roll": false
+        },
+        "CROSS_SLASH": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 15,
+          "damage_a2": 17,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "POST_CROSS",
+          "consumes_roll": false
+        }
+      }
+    },
+    {
+      "id": "BanditPointy",
+      "aliases": [],
+      "hp": {
+        "base": [
+          30,
+          30
+        ],
+        "a7": [
+          34,
+          34
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "ATTACK",
+              "javap": "0..25"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "ATTACK": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 5,
+          "damage_a2": 6,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "BronzeOrb",
+      "aliases": [],
+      "hp": {
+        "base": [
+          52,
+          58
+        ],
+        "a9": [
+          54,
+          60
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll>=25",
+              "to": "STASIS",
+              "javap": "0..24"
+            },
+            {
+              "if": "always",
+              "to": "BEAM",
+              "javap": "51..68"
+            }
+          ]
+        },
+        {
+          "node": "POST_STASIS",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll>=70 && lastTwoMoves!=SUPPORT_BEAM",
+              "to": "SUPPORT_BEAM",
+              "javap": "27..49"
+            },
+            {
+              "if": "lastTwoMoves!=BEAM",
+              "to": "BEAM",
+              "javap": "50..68"
+            },
+            {
+              "if": "always",
+              "to": "SUPPORT_BEAM",
+              "javap": "69..78"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "BEAM": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 8,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "SUPPORT_BEAM": {
+          "byte": 2,
+          "intent": "DEFEND",
+          "damage": 0,
+          "hits": 0,
+          "block": 12,
+          "powers": [],
+          "next": "POST_STASIS"
+        },
+        "STASIS": {
+          "byte": 3,
+          "intent": "STRONG_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "POST_STASIS"
+        }
+      }
+    },
+    {
+      "id": "Byrd",
+      "aliases": [],
+      "hp": {
+        "base": [
+          25,
+          31
+        ],
+        "a7": [
+          26,
+          33
+        ]
+      },
+      "externalDependsOn": [
+        "flightKnockdown"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove && randomBoolean(0.375)",
+              "to": "CAW",
+              "javap": "0..32"
+            },
+            {
+              "if": "firstMove",
+              "to": "PECK",
+              "javap": "35..62"
+            },
+            {
+              "if": "roll<50 && lastTwoMoves==PECK && randomBoolean(0.4)",
+              "to": "SWOOP",
+              "javap": "63..117"
+            },
+            {
+              "if": "roll<50 && lastTwoMoves==PECK",
+              "to": "CAW",
+              "javap": "120..130"
+            },
+            {
+              "if": "roll<50",
+              "to": "PECK",
+              "javap": "132..159"
+            },
+            {
+              "if": "roll<70 && lastMove==SWOOP && randomBoolean(0.375)",
+              "to": "CAW",
+              "javap": "162..196"
+            },
+            {
+              "if": "roll<70 && lastMove==SWOOP",
+              "to": "PECK",
+              "javap": "199..226"
+            },
+            {
+              "if": "roll<70",
+              "to": "SWOOP",
+              "javap": "229..251"
+            },
+            {
+              "if": "lastMove==CAW && randomBoolean(0.2857)",
+              "to": "SWOOP",
+              "javap": "254..296"
+            },
+            {
+              "if": "lastMove==CAW",
+              "to": "PECK",
+              "javap": "299..326"
+            },
+            {
+              "if": "always",
+              "to": "CAW",
+              "javap": "329..339"
+            }
+          ]
+        },
+        {
+          "node": "GROUNDED",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [],
+          "cases": [
+            {
+              "if": "lastMove==HEADBUTT",
+              "to": "FLY_UP",
+              "javap": "takeTurn:headbutt->fly"
+            },
+            {
+              "if": "always",
+              "to": "HEADBUTT",
+              "javap": "341..362"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "PECK": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 1,
+          "hits": 5,
+          "hits_a3": 6,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "FLY_UP": {
+          "byte": 2,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "SWOOP": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 12,
+          "damage_a2": 14,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "STUNNED": {
+          "byte": 4,
+          "intent": "STUN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "GROUNDED"
+        },
+        "HEADBUTT": {
+          "byte": 5,
+          "intent": "ATTACK",
+          "damage": 3,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "GROUNDED"
+        },
+        "CAW": {
+          "byte": 6,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 1
+            }
+          ],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Chosen",
+      "aliases": [],
+      "hp": {
+        "base": [
+          95,
+          99
+        ],
+        "a7": [
+          98,
+          103
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "asc>=17",
+              "to": "HEX",
+              "javap": "0..28"
+            },
+            {
+              "if": "firstMove",
+              "to": "POKE_OPEN",
+              "javap": "137..171"
+            },
+            {
+              "if": "always",
+              "to": "HEX",
+              "javap": "172..192"
+            }
+          ]
+        },
+        {
+          "node": "POST_HEX",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "lastMove!=DEBILITATE && lastMove!=DRAIN && roll<50",
+              "to": "DEBILITATE",
+              "javap": "29..73"
+            },
+            {
+              "if": "lastMove!=DEBILITATE && lastMove!=DRAIN",
+              "to": "DRAIN",
+              "javap": "74..82"
+            },
+            {
+              "if": "roll<40",
+              "to": "ZAP",
+              "javap": "83..111"
+            },
+            {
+              "if": "always",
+              "to": "POKE",
+              "javap": "112..136"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "ZAP": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 18,
+          "damage_a2": 21,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "POST_HEX"
+        },
+        "DRAIN": {
+          "byte": 2,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 3,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 3
+            }
+          ],
+          "next": "POST_HEX"
+        },
+        "DEBILITATE": {
+          "byte": 3,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 10,
+          "damage_a2": 12,
+          "hits": 1,
+          "block": 0,
+          "player_vuln": 2,
+          "powers": [],
+          "next": "POST_HEX"
+        },
+        "HEX": {
+          "byte": 4,
+          "intent": "STRONG_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "POST_HEX"
+        },
+        "POKE": {
+          "byte": 5,
+          "intent": "ATTACK",
+          "damage": 5,
+          "damage_a2": 6,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "POST_HEX"
+        },
+        "POKE_OPEN": {
+          "byte": 5,
+          "intent": "ATTACK",
+          "damage": 5,
+          "damage_a2": 6,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Mugger",
+      "aliases": [],
+      "hp": {
+        "base": [
+          48,
+          52
+        ],
+        "a7": [
+          50,
+          54
+        ]
+      },
+      "opening": {
+        "move": "MUG_1"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "MUG_1",
+              "javap": "getMove:0..22"
+            }
+          ]
+        },
+        {
+          "node": "TURN_2",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "MUG_2",
+              "javap": "takeTurn:218..246"
+            }
+          ]
+        },
+        {
+          "node": "TURN_3",
+          "type": "random_bool",
+          "cases": [
+            {
+              "if": "randomBoolean(0.5)",
+              "to": "SMOKE_BOMB",
+              "javap": "takeTurn:149..169"
+            },
+            {
+              "if": "always",
+              "to": "BIG_SWIPE",
+              "javap": "takeTurn:178..206"
+            }
+          ]
+        },
+        {
+          "node": "POST_SWIPE",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "SMOKE_BOMB",
+              "javap": "takeTurn:311..333"
+            }
+          ]
+        },
+        {
+          "node": "POST_SMOKE",
+          "type": "fixed",
+          "externalDependsOn": [
+            "enemyEscape"
+          ],
+          "cases": [
+            {
+              "if": "always",
+              "to": "ESCAPE",
+              "javap": "takeTurn:394..403"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "MUG": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 10,
+          "damage_a2": 11,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TURN_2",
+          "consumes_roll": false
+        },
+        "MUG_1": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 10,
+          "damage_a2": 11,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TURN_2",
+          "consumes_roll": false
+        },
+        "MUG_2": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 10,
+          "damage_a2": 11,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TURN_3",
+          "consumes_roll": false
+        },
+        "BIG_SWIPE": {
+          "byte": 4,
+          "intent": "ATTACK",
+          "damage": 16,
+          "damage_a2": 18,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "POST_SWIPE",
+          "consumes_roll": false
+        },
+        "SMOKE_BOMB": {
+          "byte": 2,
+          "intent": "DEFEND",
+          "damage": 0,
+          "hits": 0,
+          "block": 11,
+          "block_a17": 17,
+          "powers": [],
+          "next": "POST_SMOKE",
+          "consumes_roll": false
+        },
+        "ESCAPE": {
+          "byte": 3,
+          "intent": "ESCAPE",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "POST_SMOKE",
+          "consumes_roll": false
+        }
+      }
+    },
+    {
+      "id": "ShelledParasite",
+      "aliases": [],
+      "hp": {
+        "base": [
+          68,
+          72
+        ],
+        "a7": [
+          70,
+          75
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove && asc>=17",
+              "to": "FELL",
+              "javap": "0..42"
+            },
+            {
+              "if": "firstMove && randomBoolean()",
+              "to": "DOUBLE_STRIKE",
+              "javap": "43..76"
+            },
+            {
+              "if": "firstMove",
+              "to": "SUCK",
+              "javap": "79..101"
+            },
+            {
+              "if": "roll<20 && lastMove!=FELL",
+              "to": "FELL",
+              "javap": "102..138"
+            },
+            {
+              "if": "roll<20",
+              "to": "reroll:20:99",
+              "javap": "141..155"
+            },
+            {
+              "if": "roll<60 && lastTwoMoves!=DOUBLE_STRIKE",
+              "to": "DOUBLE_STRIKE",
+              "javap": "158..196"
+            },
+            {
+              "if": "roll<60",
+              "to": "SUCK",
+              "javap": "199..221"
+            },
+            {
+              "if": "lastTwoMoves!=SUCK",
+              "to": "SUCK",
+              "javap": "224..254"
+            },
+            {
+              "if": "always",
+              "to": "DOUBLE_STRIKE",
+              "javap": "257..281"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "FELL": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 18,
+          "damage_a2": 21,
+          "hits": 1,
+          "block": 0,
+          "player_frail": 2,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "DOUBLE_STRIKE": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 6,
+          "damage_a2": 7,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "SUCK": {
+          "byte": 3,
+          "intent": "ATTACK_BUFF",
+          "damage": 10,
+          "damage_a2": 12,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "STUNNED": {
+          "byte": 4,
+          "intent": "STUN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Snecko",
+      "aliases": [],
+      "hp": {
+        "base": [
+          114,
+          120
+        ],
+        "a7": [
+          120,
+          125
+        ]
+      },
+      "opening": {
+        "move": "GLARE"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "GLARE",
+              "javap": "0..22"
+            },
+            {
+              "if": "roll<40",
+              "to": "TAIL_WHIP",
+              "javap": "23..53"
+            },
+            {
+              "if": "lastTwoMoves==BITE",
+              "to": "TAIL_WHIP",
+              "javap": "56..91"
+            },
+            {
+              "if": "always",
+              "to": "BITE",
+              "javap": "94..119"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "GLARE": {
+          "byte": 1,
+          "intent": "STRONG_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "BITE": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 15,
+          "damage_a2": 18,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "TAIL_WHIP": {
+          "byte": 3,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 8,
+          "damage_a2": 10,
+          "hits": 1,
+          "block": 0,
+          "player_vuln": 2,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "SphericGuardian",
+      "aliases": [],
+      "hp": {
+        "base": [
+          20,
+          20
+        ]
+      },
+      "opening": {
+        "move": "ACTIVATE"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "ACTIVATE",
+              "javap": "0..21"
+            },
+            {
+              "if": "always",
+              "to": "FRAIL_ATTACK",
+              "javap": "22..55"
+            }
+          ]
+        },
+        {
+          "node": "LOOP",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "lastMove==SLAM",
+              "to": "HARDEN",
+              "javap": "56..86"
+            },
+            {
+              "if": "always",
+              "to": "SLAM",
+              "javap": "89..113"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "ACTIVATE": {
+          "byte": 2,
+          "intent": "DEFEND",
+          "damage": 0,
+          "hits": 0,
+          "block": 25,
+          "block_a17": 35,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "FRAIL_ATTACK": {
+          "byte": 4,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 10,
+          "damage_a2": 11,
+          "hits": 1,
+          "block": 0,
+          "player_frail": 5,
+          "powers": [],
+          "next": "LOOP"
+        },
+        "SLAM": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 10,
+          "damage_a2": 11,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "LOOP"
+        },
+        "HARDEN": {
+          "byte": 3,
+          "intent": "ATTACK_DEFEND",
+          "damage": 10,
+          "damage_a2": 11,
+          "hits": 1,
+          "block": 15,
+          "powers": [],
+          "next": "LOOP"
+        }
+      }
+    },
+    {
+      "id": "Taskmaster",
+      "aliases": [
+        "SlaverBoss"
+      ],
+      "hp": {
+        "base": [
+          54,
+          60
+        ],
+        "a8": [
+          57,
+          64
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "SCOURING_WHIP",
+              "javap": "0..22"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "SCOURING_WHIP": {
+          "byte": 2,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 7,
+          "hits": 1,
+          "block": 0,
+          "add_wound": 2,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 0,
+              "amt_a18": 1
+            }
+          ],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "TorchHead",
+      "aliases": [],
+      "hp": {
+        "base": [
+          38,
+          40
+        ],
+        "a9": [
+          40,
+          45
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "TACKLE",
+              "javap": "0..14"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "TACKLE": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 7,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Darkling",
+      "aliases": [],
+      "hp": {
+        "base": [
+          48,
+          56
+        ],
+        "a7": [
+          50,
+          59
+        ]
+      },
+      "externalDependsOn": [
+        "darklingReviveAndSlot"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove && roll<50",
+              "to": "HARDEN",
+              "javap": "16..56"
+            },
+            {
+              "if": "firstMove",
+              "to": "NIP",
+              "javap": "59..86"
+            },
+            {
+              "if": "roll<40 && lastMove!=CHOMP",
+              "to": "CHOMP",
+              "javap": "87..140"
+            },
+            {
+              "if": "roll<40",
+              "to": "reroll:40:99",
+              "javap": "143..157"
+            },
+            {
+              "if": "roll<70 && lastMove!=HARDEN",
+              "to": "HARDEN",
+              "javap": "160..201"
+            },
+            {
+              "if": "roll<70",
+              "to": "NIP",
+              "javap": "204..226"
+            },
+            {
+              "if": "lastTwoMoves!=NIP",
+              "to": "NIP",
+              "javap": "229..259"
+            },
+            {
+              "if": "always",
+              "to": "reroll:0:99",
+              "javap": "262..275"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "CHOMP": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 8,
+          "damage_a2": 9,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "HARDEN": {
+          "byte": 2,
+          "intent": "DEFEND",
+          "damage": 0,
+          "hits": 0,
+          "block": 12,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 0,
+              "amt_a17": 2
+            }
+          ],
+          "next": "ROOT"
+        },
+        "NIP": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 9,
+          "damage_a2": 11,
+          "use_base_attack0": true,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "REINCARNATE": {
+          "byte": 5,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Exploder",
+      "aliases": [],
+      "hp": {
+        "base": [
+          30,
+          30
+        ],
+        "a7": [
+          30,
+          35
+        ]
+      },
+      "opening": {
+        "move": "SLAM_1"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "SLAM_1",
+              "javap": "0..30"
+            }
+          ]
+        },
+        {
+          "node": "TURN_2",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "SLAM_2",
+              "javap": "0..30"
+            }
+          ]
+        },
+        {
+          "node": "EXPLODE_NODE",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "EXPLODE",
+              "javap": "33..41"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "SLAM": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 9,
+          "damage_a2": 11,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TURN_2"
+        },
+        "SLAM_1": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 9,
+          "damage_a2": 11,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TURN_2"
+        },
+        "SLAM_2": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 9,
+          "damage_a2": 11,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "EXPLODE_NODE"
+        },
+        "EXPLODE": {
+          "byte": 2,
+          "intent": "UNKNOWN",
+          "damage": 30,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "EXPLODE_NODE"
+        }
+      }
+    },
+    {
+      "id": "GiantHead",
+      "aliases": [],
+      "hp": {
+        "base": [
+          500,
+          500
+        ],
+        "a8": [
+          520,
+          520
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<50 && lastTwoMoves!=GLARE && lastTwoMoves!=GLARE_4 && lastTwoMoves!=GLARE_3 && lastTwoMoves!=GLARE_2",
+              "to": "GLARE_4",
+              "javap": "57..79"
+            },
+            {
+              "if": "roll<50",
+              "to": "COUNT_4",
+              "javap": "82..92"
+            },
+            {
+              "if": "lastTwoMoves!=COUNT && lastTwoMoves!=COUNT_4 && lastTwoMoves!=COUNT_3 && lastTwoMoves!=COUNT_2",
+              "to": "COUNT_4",
+              "javap": "95..113"
+            },
+            {
+              "if": "always",
+              "to": "GLARE_4",
+              "javap": "116..124"
+            }
+          ]
+        },
+        {
+          "node": "C4",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<50 && lastTwoMoves!=GLARE",
+              "to": "GLARE_3",
+              "javap": "57..79"
+            },
+            {
+              "if": "roll<50",
+              "to": "COUNT_3",
+              "javap": "82..92"
+            },
+            {
+              "if": "lastTwoMoves!=COUNT",
+              "to": "COUNT_3",
+              "javap": "95..113"
+            },
+            {
+              "if": "always",
+              "to": "GLARE_3",
+              "javap": "116..124"
+            }
+          ]
+        },
+        {
+          "node": "C3",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<50 && lastMove==GLARE_3 && lastMoveBefore==GLARE_4",
+              "to": "COUNT_2",
+              "javap": "82..92"
+            },
+            {
+              "if": "roll<50 && lastTwoMoves==GLARE",
+              "to": "COUNT_2",
+              "javap": "82..92"
+            },
+            {
+              "if": "roll<50",
+              "to": "GLARE_2",
+              "javap": "57..79"
+            },
+            {
+              "if": "lastMove==COUNT_3 && lastMoveBefore==COUNT_4",
+              "to": "GLARE_2",
+              "javap": "116..124"
+            },
+            {
+              "if": "lastTwoMoves==COUNT",
+              "to": "GLARE_2",
+              "javap": "116..124"
+            },
+            {
+              "if": "always",
+              "to": "COUNT_2",
+              "javap": "95..113"
+            }
+          ]
+        },
+        {
+          "node": "C2",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<50 && lastMove==GLARE_2 && lastMoveBefore==GLARE_3",
+              "to": "COUNT_1",
+              "javap": "82..92"
+            },
+            {
+              "if": "roll<50 && lastTwoMoves==GLARE",
+              "to": "COUNT_1",
+              "javap": "82..92"
+            },
+            {
+              "if": "roll<50",
+              "to": "GLARE_1",
+              "javap": "57..79"
+            },
+            {
+              "if": "lastMove==COUNT_2 && lastMoveBefore==COUNT_3",
+              "to": "GLARE_1",
+              "javap": "116..124"
+            },
+            {
+              "if": "lastTwoMoves==COUNT",
+              "to": "GLARE_1",
+              "javap": "116..124"
+            },
+            {
+              "if": "always",
+              "to": "COUNT_1",
+              "javap": "95..113"
+            }
+          ]
+        },
+        {
+          "node": "TIME_0",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "IT_IS_TIME_0",
+              "javap": "0..46"
+            }
+          ]
+        },
+        {
+          "node": "TIME_1",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "IT_IS_TIME_1",
+              "javap": "0..46"
+            }
+          ]
+        },
+        {
+          "node": "TIME_2",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "IT_IS_TIME_2",
+              "javap": "0..46"
+            }
+          ]
+        },
+        {
+          "node": "TIME_3",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "IT_IS_TIME_3",
+              "javap": "0..46"
+            }
+          ]
+        },
+        {
+          "node": "TIME_4",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "IT_IS_TIME_4",
+              "javap": "0..46"
+            }
+          ]
+        },
+        {
+          "node": "TIME_5",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "IT_IS_TIME_5",
+              "javap": "0..46"
+            }
+          ]
+        },
+        {
+          "node": "TIME_6",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "IT_IS_TIME_6",
+              "javap": "0..46"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "GLARE": {
+          "byte": 1,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 1,
+          "powers": [],
+          "next": "C4"
+        },
+        "GLARE_4": {
+          "byte": 1,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 1,
+          "powers": [],
+          "next": "C4"
+        },
+        "GLARE_3": {
+          "byte": 1,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 1,
+          "powers": [],
+          "next": "C3"
+        },
+        "GLARE_2": {
+          "byte": 1,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 1,
+          "powers": [],
+          "next": "C2"
+        },
+        "GLARE_1": {
+          "byte": 1,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 1,
+          "powers": [],
+          "next": "TIME_0"
+        },
+        "COUNT": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 13,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "C4"
+        },
+        "COUNT_4": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 13,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "C4"
+        },
+        "COUNT_3": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 13,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "C3"
+        },
+        "COUNT_2": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 13,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "C2"
+        },
+        "COUNT_1": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 13,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TIME_0"
+        },
+        "IT_IS_TIME": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 30,
+          "damage_a3": 40,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TIME_1"
+        },
+        "IT_IS_TIME_0": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 30,
+          "damage_a3": 40,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TIME_1"
+        },
+        "IT_IS_TIME_1": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 35,
+          "damage_a3": 45,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TIME_2"
+        },
+        "IT_IS_TIME_2": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 40,
+          "damage_a3": 50,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TIME_3"
+        },
+        "IT_IS_TIME_3": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 45,
+          "damage_a3": 55,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TIME_4"
+        },
+        "IT_IS_TIME_4": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 50,
+          "damage_a3": 60,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TIME_5"
+        },
+        "IT_IS_TIME_5": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 55,
+          "damage_a3": 65,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TIME_6"
+        },
+        "IT_IS_TIME_6": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 60,
+          "damage_a3": 70,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "TIME_6"
+        }
+      }
+    },
+    {
+      "id": "Maw",
+      "aliases": [],
+      "hp": {
+        "base": [
+          300,
+          300
+        ]
+      },
+      "opening": {
+        "move": "ROAR"
+      },
+      "externalDependsOn": [
+        "mawNomHitsScaling"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [],
+          "cases": [
+            {
+              "if": "always",
+              "to": "ROAR",
+              "javap": "10..25"
+            }
+          ]
+        },
+        {
+          "node": "POST_ROAR",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<50 && lastMove!=NOM",
+              "to": "NOM",
+              "javap": "26..104"
+            },
+            {
+              "if": "lastMove==SLAM",
+              "to": "DROOL",
+              "javap": "105..129"
+            },
+            {
+              "if": "lastMove==NOM",
+              "to": "DROOL",
+              "javap": "113..129"
+            },
+            {
+              "if": "always",
+              "to": "SLAM",
+              "javap": "130..152"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "ROAR": {
+          "byte": 2,
+          "intent": "STRONG_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "player_weak": 3,
+          "player_frail": 3,
+          "powers": [],
+          "next": "POST_ROAR"
+        },
+        "SLAM": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 25,
+          "damage_a2": 30,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "POST_ROAR"
+        },
+        "DROOL": {
+          "byte": 4,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Strength",
+              "amt": 3,
+              "amt_a17": 5
+            }
+          ],
+          "next": "POST_ROAR"
+        },
+        "NOM": {
+          "byte": 5,
+          "intent": "ATTACK",
+          "damage": 5,
+          "hits": 2,
+          "block": 0,
+          "powers": [],
+          "next": "POST_ROAR"
+        }
+      }
+    },
+    {
+      "id": "Nemesis",
+      "aliases": [],
+      "hp": {
+        "base": [
+          185,
+          185
+        ],
+        "a8": [
+          200,
+          200
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove && roll<50",
+              "to": "ATTACK",
+              "javap": "10..42"
+            },
+            {
+              "if": "firstMove",
+              "to": "DEBUFF",
+              "javap": "45..53"
+            },
+            {
+              "if": "roll<30 && lastMove!=SCYTHE",
+              "to": "SCYTHE",
+              "javap": "54..90"
+            },
+            {
+              "if": "roll<30 && randomBoolean() && lastTwoMoves!=ATTACK",
+              "to": "ATTACK",
+              "javap": "93..124"
+            },
+            {
+              "if": "roll<30 && lastMove==ATTACK && lastMoveBefore==ATTACK",
+              "to": "DEBUFF",
+              "javap": "127..135"
+            },
+            {
+              "if": "roll<30 && lastMove!=DEBUFF",
+              "to": "DEBUFF",
+              "javap": "138..154"
+            },
+            {
+              "if": "roll<30",
+              "to": "ATTACK",
+              "javap": "157..171"
+            },
+            {
+              "if": "roll<65 && lastTwoMoves!=ATTACK",
+              "to": "ATTACK",
+              "javap": "174..202"
+            },
+            {
+              "if": "roll<65 && randomBoolean() && lastMove!=SCYTHE",
+              "to": "SCYTHE",
+              "javap": "205..247"
+            },
+            {
+              "if": "roll<65",
+              "to": "DEBUFF",
+              "javap": "250..258"
+            },
+            {
+              "if": "lastMove!=DEBUFF",
+              "to": "DEBUFF",
+              "javap": "261..277"
+            },
+            {
+              "if": "randomBoolean() && lastMove!=SCYTHE",
+              "to": "SCYTHE",
+              "javap": "280..311"
+            },
+            {
+              "if": "always",
+              "to": "ATTACK",
+              "javap": "314..328"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "ATTACK": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 6,
+          "damage_a3": 7,
+          "hits": 3,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "SCYTHE": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 45,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "DEBUFF": {
+          "byte": 4,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "add_burn": 3,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "OrbWalker",
+      "aliases": [],
+      "hp": {
+        "base": [
+          90,
+          96
+        ],
+        "a7": [
+          92,
+          102
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<40 && lastTwoMoves!=CLAW",
+              "to": "CLAW",
+              "javap": "0..36"
+            },
+            {
+              "if": "roll<40",
+              "to": "LASER",
+              "javap": "39..61"
+            },
+            {
+              "if": "lastTwoMoves!=LASER",
+              "to": "LASER",
+              "javap": "64..94"
+            },
+            {
+              "if": "always",
+              "to": "CLAW",
+              "javap": "97..119"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "LASER": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 10,
+          "damage_a2": 11,
+          "hits": 1,
+          "block": 0,
+          "add_burn": 2,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "CLAW": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 15,
+          "damage_a2": 16,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Reptomancer",
+      "aliases": [],
+      "hp": {
+        "base": [
+          180,
+          190
+        ],
+        "a8": [
+          190,
+          200
+        ]
+      },
+      "opening": {
+        "move": "SUMMON"
+      },
+      "externalDependsOn": [
+        "aliveAllies",
+        "summonMinions"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "SUMMON",
+              "javap": "0..20"
+            },
+            {
+              "if": "roll<33 && lastMove!=SNAKE_STRIKE",
+              "to": "SNAKE_STRIKE",
+              "javap": "21..59"
+            },
+            {
+              "if": "roll<33",
+              "to": "reroll:33:99",
+              "javap": "62..76"
+            },
+            {
+              "if": "roll<66 && lastTwoMoves!=SUMMON && aliveAllies<4",
+              "to": "SUMMON",
+              "javap": "79..108"
+            },
+            {
+              "if": "roll<66",
+              "to": "SNAKE_STRIKE",
+              "javap": "111..162"
+            },
+            {
+              "if": "lastMove!=BIG_BITE",
+              "to": "BIG_BITE",
+              "javap": "165..195"
+            },
+            {
+              "if": "always",
+              "to": "reroll:0:65",
+              "javap": "198..210"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "SNAKE_STRIKE": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 13,
+          "damage_a3": 16,
+          "hits": 2,
+          "block": 0,
+          "player_weak": 1,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "SUMMON": {
+          "byte": 2,
+          "intent": "UNKNOWN",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "BIG_BITE": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 30,
+          "damage_a3": 34,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Repulsor",
+      "aliases": [],
+      "hp": {
+        "base": [
+          29,
+          35
+        ],
+        "a7": [
+          31,
+          38
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<20 && lastMove!=BASH",
+              "to": "BASH",
+              "javap": "0..36"
+            },
+            {
+              "if": "always",
+              "to": "REPULSE",
+              "javap": "37..45"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "REPULSE": {
+          "byte": 1,
+          "intent": "DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "add_dazed": 2,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "BASH": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 11,
+          "damage_a2": 13,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "SnakeDagger",
+      "aliases": [
+        "Dagger"
+      ],
+      "hp": {
+        "base": [
+          20,
+          25
+        ]
+      },
+      "opening": {
+        "move": "WOUND"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove",
+              "to": "WOUND",
+              "javap": "0..22"
+            },
+            {
+              "if": "always",
+              "to": "EXPLODE",
+              "javap": "23..33"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "WOUND": {
+          "byte": 1,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 9,
+          "hits": 1,
+          "block": 0,
+          "add_wound": 1,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "EXPLODE": {
+          "byte": 2,
+          "intent": "ATTACK",
+          "damage": 25,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        }
+      }
+    },
+    {
+      "id": "Spiker",
+      "aliases": [],
+      "hp": {
+        "base": [
+          42,
+          56
+        ],
+        "a7": [
+          44,
+          60
+        ]
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<50 && lastMove!=CUT",
+              "to": "CUT",
+              "javap": "31..67"
+            },
+            {
+              "if": "always",
+              "to": "SPIKE_1",
+              "javap": "68..76"
+            }
+          ]
+        },
+        {
+          "node": "T1",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<50 && lastMove!=CUT",
+              "to": "CUT",
+              "javap": "31..67"
+            },
+            {
+              "if": "always",
+              "to": "SPIKE_2",
+              "javap": "68..76"
+            }
+          ]
+        },
+        {
+          "node": "T2",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<50 && lastMove!=CUT",
+              "to": "CUT",
+              "javap": "31..67"
+            },
+            {
+              "if": "always",
+              "to": "SPIKE_3",
+              "javap": "68..76"
+            }
+          ]
+        },
+        {
+          "node": "T3",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<50 && lastMove!=CUT",
+              "to": "CUT",
+              "javap": "31..67"
+            },
+            {
+              "if": "always",
+              "to": "SPIKE_4",
+              "javap": "68..76"
+            }
+          ]
+        },
+        {
+          "node": "T4",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<50 && lastMove!=CUT",
+              "to": "CUT",
+              "javap": "31..67"
+            },
+            {
+              "if": "always",
+              "to": "SPIKE_5",
+              "javap": "68..76"
+            }
+          ]
+        },
+        {
+          "node": "T5",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<50 && lastMove!=CUT",
+              "to": "CUT",
+              "javap": "31..67"
+            },
+            {
+              "if": "always",
+              "to": "SPIKE_6",
+              "javap": "68..76"
+            }
+          ]
+        },
+        {
+          "node": "MAX_THORNS",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "always",
+              "to": "CUT",
+              "javap": "0..30"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "CUT": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 7,
+          "damage_a2": 9,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "SPIKE": {
+          "byte": 2,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Thorns",
+              "amt": 2
+            }
+          ],
+          "next": "T1"
+        },
+        "SPIKE_1": {
+          "byte": 2,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Thorns",
+              "amt": 2
+            }
+          ],
+          "next": "T1"
+        },
+        "SPIKE_2": {
+          "byte": 2,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Thorns",
+              "amt": 2
+            }
+          ],
+          "next": "T2"
+        },
+        "SPIKE_3": {
+          "byte": 2,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Thorns",
+              "amt": 2
+            }
+          ],
+          "next": "T3"
+        },
+        "SPIKE_4": {
+          "byte": 2,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Thorns",
+              "amt": 2
+            }
+          ],
+          "next": "T4"
+        },
+        "SPIKE_5": {
+          "byte": 2,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Thorns",
+              "amt": 2
+            }
+          ],
+          "next": "T5"
+        },
+        "SPIKE_6": {
+          "byte": 2,
+          "intent": "BUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [
+            {
+              "id": "Thorns",
+              "amt": 2
+            }
+          ],
+          "next": "MAX_THORNS"
+        }
+      }
+    },
+    {
+      "id": "SpireGrowth",
+      "aliases": [],
+      "hp": {
+        "base": [
+          170,
+          170
+        ],
+        "a7": [
+          190,
+          190
+        ]
+      },
+      "externalDependsOn": [
+        "playerConstricted"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "asc>=17 && lastMove!=CONSTRICT",
+              "to": "CONSTRICT",
+              "javap": "0..35"
+            },
+            {
+              "if": "roll<50 && lastTwoMoves!=QUICK_TACKLE",
+              "to": "QUICK_TACKLE",
+              "javap": "36..72"
+            },
+            {
+              "if": "lastMove!=CONSTRICT",
+              "to": "CONSTRICT",
+              "javap": "73..100"
+            },
+            {
+              "if": "lastTwoMoves!=SMASH",
+              "to": "SMASH",
+              "javap": "101..131"
+            },
+            {
+              "if": "always",
+              "to": "QUICK_TACKLE",
+              "javap": "132..154"
+            }
+          ]
+        },
+        {
+          "node": "CONSTRICTED",
+          "type": "random",
+          "roll": "random(99)",
+          "externalDependsOn": [],
+          "cases": [
+            {
+              "if": "roll<50 && lastTwoMoves!=QUICK_TACKLE",
+              "to": "QUICK_TACKLE",
+              "javap": "36..72"
+            },
+            {
+              "if": "lastTwoMoves!=SMASH",
+              "to": "SMASH",
+              "javap": "101..131"
+            },
+            {
+              "if": "always",
+              "to": "QUICK_TACKLE",
+              "javap": "132..154"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "QUICK_TACKLE": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 16,
+          "damage_a2": 18,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "CONSTRICT": {
+          "byte": 2,
+          "intent": "STRONG_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "CONSTRICTED"
+        },
+        "SMASH": {
+          "byte": 3,
+          "intent": "ATTACK",
+          "damage": 22,
+          "damage_a2": 25,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "CONSTRICTED"
+        }
+      }
+    },
+    {
+      "id": "Transient",
+      "aliases": [],
+      "hp": {
+        "base": [
+          999,
+          999
+        ]
+      },
+      "opening": {
+        "move": "ATTACK_0"
+      },
+      "externalDependsOn": [],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "ATTACK_0",
+              "javap": "getMove:0..20"
+            }
+          ]
+        },
+        {
+          "node": "T1",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "ATTACK_1",
+              "javap": "takeTurn:104..115"
+            }
+          ]
+        },
+        {
+          "node": "T2",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "ATTACK_2",
+              "javap": "takeTurn:104..115"
+            }
+          ]
+        },
+        {
+          "node": "T3",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "ATTACK_3",
+              "javap": "takeTurn:104..115"
+            }
+          ]
+        },
+        {
+          "node": "T4",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "ATTACK_4",
+              "javap": "takeTurn:104..115"
+            }
+          ]
+        },
+        {
+          "node": "T5",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "ATTACK_5",
+              "javap": "takeTurn:104..115"
+            }
+          ]
+        },
+        {
+          "node": "T6",
+          "type": "fixed",
+          "cases": [
+            {
+              "if": "always",
+              "to": "ATTACK_6",
+              "javap": "takeTurn:104..115"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "ATTACK": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 30,
+          "damage_a2": 40,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "T1",
+          "consumes_roll": false
+        },
+        "ATTACK_0": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 30,
+          "damage_a2": 40,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "T1",
+          "consumes_roll": false
+        },
+        "ATTACK_1": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 40,
+          "damage_a2": 50,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "T2",
+          "consumes_roll": false
+        },
+        "ATTACK_2": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 50,
+          "damage_a2": 60,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "T3",
+          "consumes_roll": false
+        },
+        "ATTACK_3": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 60,
+          "damage_a2": 70,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "T4",
+          "consumes_roll": false
+        },
+        "ATTACK_4": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 70,
+          "damage_a2": 80,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "T5",
+          "consumes_roll": false
+        },
+        "ATTACK_5": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 80,
+          "damage_a2": 90,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "T6",
+          "consumes_roll": false
+        },
+        "ATTACK_6": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 90,
+          "damage_a2": 100,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "T6",
+          "consumes_roll": false
+        }
+      }
+    },
+    {
+      "id": "WrithingMass",
+      "aliases": [],
+      "hp": {
+        "base": [
+          160,
+          160
+        ],
+        "a7": [
+          175,
+          175
+        ]
+      },
+      "externalDependsOn": [
+        "reactiveOnHit"
+      ],
+      "nodes": [
+        {
+          "node": "ROOT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "firstMove && roll<33",
+              "to": "FLAIL",
+              "javap": "0..42"
+            },
+            {
+              "if": "firstMove && roll<66",
+              "to": "WITHER_DEFEND",
+              "javap": "45..73"
+            },
+            {
+              "if": "firstMove",
+              "to": "WITHER",
+              "javap": "76..98"
+            },
+            {
+              "if": "roll<10 && lastMove!=STRONG_STRIKE",
+              "to": "STRONG_STRIKE",
+              "javap": "99..135"
+            },
+            {
+              "if": "roll<10",
+              "to": "reroll:10:99",
+              "javap": "138..152"
+            },
+            {
+              "if": "roll<20 && lastMove!=IMPLANT",
+              "to": "IMPLANT",
+              "javap": "155..184"
+            },
+            {
+              "if": "roll<20 && randomBoolean(0.1)",
+              "to": "STRONG_STRIKE",
+              "javap": "187..220"
+            },
+            {
+              "if": "roll<20",
+              "to": "reroll:20:99",
+              "javap": "223..237"
+            },
+            {
+              "if": "roll<40 && lastMove!=WITHER",
+              "to": "WITHER",
+              "javap": "240..276"
+            },
+            {
+              "if": "roll<40 && randomBoolean(0.4)",
+              "to": "reroll:0:19",
+              "javap": "279..302"
+            },
+            {
+              "if": "roll<40",
+              "to": "reroll:40:99",
+              "javap": "305..319"
+            },
+            {
+              "if": "roll<70 && lastMove!=FLAIL",
+              "to": "FLAIL",
+              "javap": "322..360"
+            },
+            {
+              "if": "roll<70 && randomBoolean(0.3)",
+              "to": "WITHER_DEFEND",
+              "javap": "363..396"
+            },
+            {
+              "if": "roll<70",
+              "to": "reroll:0:39",
+              "javap": "399..411"
+            },
+            {
+              "if": "lastMove!=WITHER_DEFEND",
+              "to": "WITHER_DEFEND",
+              "javap": "414..444"
+            },
+            {
+              "if": "always",
+              "to": "reroll:0:69",
+              "javap": "447..459"
+            }
+          ]
+        },
+        {
+          "node": "POST_IMPLANT",
+          "type": "random",
+          "roll": "random(99)",
+          "cases": [
+            {
+              "if": "roll<10 && lastMove!=STRONG_STRIKE",
+              "to": "STRONG_STRIKE",
+              "javap": "99..135"
+            },
+            {
+              "if": "roll<10",
+              "to": "reroll:10:99",
+              "javap": "138..152"
+            },
+            {
+              "if": "roll<20 && randomBoolean(0.1)",
+              "to": "STRONG_STRIKE",
+              "javap": "187..220"
+            },
+            {
+              "if": "roll<20",
+              "to": "reroll:20:99",
+              "javap": "223..237"
+            },
+            {
+              "if": "roll<40 && lastMove!=WITHER",
+              "to": "WITHER",
+              "javap": "240..276"
+            },
+            {
+              "if": "roll<40 && randomBoolean(0.4)",
+              "to": "reroll:0:19",
+              "javap": "279..302"
+            },
+            {
+              "if": "roll<40",
+              "to": "reroll:40:99",
+              "javap": "305..319"
+            },
+            {
+              "if": "roll<70 && lastMove!=FLAIL",
+              "to": "FLAIL",
+              "javap": "322..360"
+            },
+            {
+              "if": "roll<70 && randomBoolean(0.3)",
+              "to": "WITHER_DEFEND",
+              "javap": "363..396"
+            },
+            {
+              "if": "roll<70",
+              "to": "reroll:0:39",
+              "javap": "399..411"
+            },
+            {
+              "if": "lastMove!=WITHER_DEFEND",
+              "to": "WITHER_DEFEND",
+              "javap": "414..444"
+            },
+            {
+              "if": "always",
+              "to": "reroll:0:69",
+              "javap": "447..459"
+            }
+          ]
+        }
+      ],
+      "moves": {
+        "STRONG_STRIKE": {
+          "byte": 0,
+          "intent": "ATTACK",
+          "damage": 32,
+          "damage_a2": 38,
+          "hits": 1,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "FLAIL": {
+          "byte": 1,
+          "intent": "ATTACK",
+          "damage": 7,
+          "damage_a2": 9,
+          "hits": 3,
+          "block": 0,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "WITHER_DEFEND": {
+          "byte": 2,
+          "intent": "ATTACK_DEFEND",
+          "damage": 15,
+          "damage_a2": 16,
+          "hits": 1,
+          "block": 15,
+          "block_a17": 16,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "WITHER": {
+          "byte": 3,
+          "intent": "ATTACK_DEBUFF",
+          "damage": 10,
+          "damage_a2": 12,
+          "hits": 1,
+          "block": 0,
+          "player_weak": 2,
+          "player_vuln": 2,
+          "powers": [],
+          "next": "ROOT"
+        },
+        "IMPLANT": {
+          "byte": 4,
+          "intent": "STRONG_DEBUFF",
+          "damage": 0,
+          "hits": 0,
+          "block": 0,
+          "powers": [],
+          "next": "POST_IMPLANT"
+        }
+      }
+    }
+  ]
+}

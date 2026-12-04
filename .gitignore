@@ -1,0 +1,37 @@
+# Build artifacts & compiled binaries (upload JAR via GitHub Releases, never commit to git)
+build/
+dist/
+out/
+mod/*.jar
+release-assets/*.jar
+*.class
+*.jar
+
+# Game files & Workshop dependencies (NEVER commit copyrighted game assets)
+desktop-1.0.jar
+ModTheSpire.jar
+BaseMod.jar
+StSLib.jar
+info.displayconfig
+sendToDevs/
+
+# Local runtime logs, dumps, and temporary scratch files
+_tmp/
+evidence/
+recorded-fights/
+*.log
+hang-*.txt
+settings.txt
+autotest.request
+debug.keys
+
+# Reverse-engineered dumps
+research/javap/
+
+# IDE & OS metadata
+.gradle/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
