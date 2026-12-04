@@ -3076,8 +3076,8 @@ public final class Solver {
         int resourceTerm = c.energy * eW + Math.min(10, c.handSize) * 100;
         // 关键修复：使用真实存活怪数 c.alive（而非永远不变的数组长度 c.monsters！），
         // 并且 clamp 最低残血上限至 80（最大跳变 80*35=2800 < killW=3600），确保收割残血减员永远净赚分！
-        // 遇到三只小黑(LifeLink/Regrow)时禁用单点集火且减半单杀奖分，避免单杀1只反复复活。
-        int effKillW = c.hasLifeLink ? (killW / 2) : killW;
+        // 遇到三只小黑(LifeLink/Regrow)时禁用单点集火且大幅降低单杀奖分(killW/6)，防止单杀1只反复复活拉锯。
+        int effKillW = c.hasLifeLink ? (killW / 6) : killW;
         int focusFireTerm = (!c.hasLifeLink && c.alive >= 2 && c.minMonsterHp > 0)
                 ? (-Math.min(80, c.minMonsterHp) * 35) : 0;
         int bossRaceTerm = -c.mhp * raceW - c.alive * effKillW + focusFireTerm;

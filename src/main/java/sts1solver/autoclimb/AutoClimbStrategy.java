@@ -115,10 +115,10 @@ public final class AutoClimbStrategy {
             "Offering", "Impervious", "Corruption", "Feel No Pain", "Dark Embrace", "Shockwave",
             "Disarm", "Battle Trance", "Shrug It Off", "Inflame", "Reaper", "Second Wind", "Flame Barrier",
             "Immolate", "Fiend Fire", "Feed",
-            "Adrenaline", "Wraith Form v2", "Malaise", "Blade Dance", "Accuracy", "Cloak And Dagger",
+            "Adrenaline", "Wraith Form v2", "Footwork", "Malaise", "Blade Dance", "Accuracy", "Cloak And Dagger",
             "Phantasmal Killer", "Noxious Fumes", "Catalyst", "Corpse Explosion", "PiercingWail",
             "Biased Cognition", "Core Surge", "Defragment", "Glacier", "Seek", "Electrodynamics",
-            "Coolheaded", "Loop", "Conserve Battery", "Ball Lightning", "Doom and Gloom", "Multi-Cast", "Fission",
+            "Coolheaded", "Loop", "Conserve Battery", "Ball Lightning", "Doom and Gloom", "Multi-Cast", "Fission", "Capacitor", "Echo Form", "Darkness",
             "Adaptation", "MentalFortress", "TalkToTheHand", "Vault", "Scrawl", "Tantrum",
             "InnerPeace", "FearNoEvil", "EmptyMind", "Apotheosis", "Master of Strategy", "PanicButton"
     ));
@@ -132,11 +132,11 @@ public final class AutoClimbStrategy {
             "Blade Dance", "Accuracy", "Cloak And Dagger", "After Image", "A Thousand Cuts", "Phantasmal Killer", "Terror"
     ));
     private static final Set<String> DEFECT_ORB_CORE = new HashSet<String>(Arrays.asList(
-            "Defragment", "Biased Cognition", "Loop", "Glacier", "Cold Snap", "Coolheaded",
+            "Defragment", "Biased Cognition", "Capacitor", "Echo Form", "Darkness", "Loop", "Glacier", "Cold Snap", "Coolheaded",
             "Doom and Gloom", "Electrodynamics", "Multi-Cast", "Ball Lightning", "Conserve Battery", "Fission"
     ));
     private static final Set<String> DEFECT_FINISHER = new HashSet<String>(Arrays.asList(
-            "Ball Lightning", "Doom and Gloom", "Electrodynamics", "Multi-Cast", "Sunder", "Fission"
+            "Ball Lightning", "Doom and Gloom", "Electrodynamics", "Multi-Cast", "Darkness", "Sunder", "Fission"
     ));
     private static final Map<String, Integer> BOSS_RELIC_TIER = new HashMap<String, Integer>();
     private static final Set<String> TOP_SHOP_RELICS = new HashSet<String>(Arrays.asList(
@@ -163,9 +163,9 @@ public final class AutoClimbStrategy {
                 "Noxious Fumes", "Catalyst", "Phantasmal Killer", "Malaise", "Corpse Explosion",
                 "Dash", "Footwork", "Die Die Die", "Terror", "Alchemize", "Venomology",
                 // Defect
-                "Biased Cognition", "Core Surge", "Defragment", "Glacier", "Seek",
+                "Biased Cognition", "Core Surge", "Defragment", "Glacier", "Seek", "Echo Form", "Capacitor",
                 "Electrodynamics", "Coolheaded", "Ball Lightning", "Self Repair", "Loop",
-                "Cold Snap", "Doom and Gloom", "Conserve Battery", "Undo", "Multi-Cast", "Fission", "Genetic Algorithm",
+                "Cold Snap", "Doom and Gloom", "Conserve Battery", "Undo", "Multi-Cast", "Darkness", "Fission", "Genetic Algorithm",
                 // Watcher
                 "Tantrum", "Adaptation", "MentalFortress", "TalkToTheHand", "Vault", "Scrawl",
                 "InnerPeace", "FearNoEvil", "EmptyMind", "Wallop", "CutThroughFate", "Eruption",
@@ -313,12 +313,15 @@ public final class AutoClimbStrategy {
                 else if (SILENT_ZERO_DMG_SETUP.contains(id)) sc -= 32;
             }
             if ("Glass Knife".equals(id) && act >= 2) sc -= 18;
+            if ("Bouncing Flask".equals(id)) sc -= 22;
             if ("Catalyst".equals(id)) {
                 if (poisonSources == 0) sc -= 120;
-                else { sc += 30 + Math.min(2, poisonSources) * 10; allowDup = true; }
+                else if (copies >= 2) sc -= 65;
+                else { sc += 26 + Math.min(2, poisonSources) * 8; allowDup = true; }
             } else if ("Accuracy".equals(id)) {
                 if (shivGens == 0) sc -= 120;
-                else { sc += 30 + Math.min(2, shivGens) * 10; allowDup = true; }
+                else if (copies >= 2) sc -= 65;
+                else { sc += 26 + Math.min(2, shivGens) * 8; allowDup = true; }
             } else if (SILENT_POISON_SRC.contains(id) && poisonSources >= 1) {
                 sc += 20;
             }
@@ -328,18 +331,40 @@ public final class AutoClimbStrategy {
             }
             if ("Wraith Form v2".equals(id) || "Footwork".equals(id) || "Adrenaline".equals(id)) allowDup = true;
         } else if ("DEFECT".equals(ch)) {
+            int darkSources = 0;
+            for (int i = 0; i < deck.size(); i++) {
+                AbstractCard d = deck.get(i);
+                if (d != null && ("Darkness".equals(d.cardID) || "Doom and Gloom".equals(d.cardID))) darkSources++;
+            }
             if ("Hyperbeam".equals(id) && orbCards >= 1) sc -= 120;
-            if ("Echo Form".equals(id) && (act == 1 || copies >= 1)) sc -= 35;
-            if ("Capacitor".equals(id) && (act == 1 || orbCards < 3 || copies >= 1)) sc -= 28;
-            if ("Darkness".equals(id) && copies >= 1) sc -= 35;
+            if ("Echo Form".equals(id)) {
+                if (copies >= 1) sc -= 80;
+                else if (act == 1) sc -= 18;
+                else sc += 24;
+            }
+            if ("Capacitor".equals(id)) {
+                if (copies >= 1) sc -= 80;
+                else if (act == 1) sc -= 14;
+                else sc += 26;
+            }
+            if ("Darkness".equals(id)) {
+                if (copies >= 1) sc -= 80;
+                else if (act >= 2) sc += 22;
+            }
+            if ("Multi-Cast".equals(id)) {
+                if (copies >= 1) sc -= 70;
+                else if (darkSources == 0) sc -= 22;
+                else sc += 24;
+            }
             if (DEFECT_ORB_CORE.contains(id) && orbCards >= 1) {
                 sc += 16;
                 if ("Defragment".equals(id) || "Glacier".equals(id) || "Coolheaded".equals(id)
-                        || "Biased Cognition".equals(id) || "Ball Lightning".equals(id)) {
+                        || "Biased Cognition".equals(id)) {
                     allowDup = true;
                 }
             }
-            if (DEFECT_FINISHER.contains(id) && defectFinishers < 3) sc += 28;
+            if (("Ball Lightning".equals(id) || "Glacier".equals(id)) && copies >= 2) sc -= 36;
+            if (DEFECT_FINISHER.contains(id) && defectFinishers < 3 && copies == 0) sc += 24;
             if ("Core Surge".equals(id) && hasBiased > 0) sc += 26;
         } else if ("IRONCLAD".equals(ch)) {
             if ("Cleave".equals(id) || "Spot Weakness".equals(id)) sc -= 24;
