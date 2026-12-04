@@ -21,6 +21,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -61,6 +62,9 @@ public final class ParallelEnginePool {
         CrossLoaderBridge bridge;
         Method runSearchMethod;
         boolean baseHydrated;
+        /** 防卡死隔离标记：若某核在硬超时后仍滞留在引擎调用内，在退出前禁止被后续任务复用。 */
+        final AtomicBoolean busy = new AtomicBoolean(false);
+        volatile long busySinceMs = 0L;
 
         WorkerSlot(int id) {
             this.id = id;
@@ -417,13 +421,15 @@ public final class ParallelEnginePool {
         consecutiveFailures = 0;
     }
 
-    /** 一个正在后台并发运行的 Gen-3 多核搜索作业句柄。 */
+    /** 一个正在后台并发运行的 Gen-3 多核搜索作业句柄（支持单核流式提前验真与非阻塞硬超时退出）。 */
     public static final class RunningJob {
         public final WorkerExchange.SharedControl control;
         public final List<Future<WorkerExchange.WorkerOutcome>> futures;
         public final long startedAt;
         public final long budgetMs;
         public final int workerCount;
+        private final boolean[] polledFlags;
+        private final WorkerExchange.WorkerOutcome[] polledOutcomes;
 
         RunningJob(WorkerExchange.SharedControl control,
                    List<Future<WorkerExchange.WorkerOutcome>> futures,
@@ -433,6 +439,8 @@ public final class ParallelEnginePool {
             this.startedAt = startedAt;
             this.budgetMs = budgetMs;
             this.workerCount = workerCount;
+            this.polledFlags = new boolean[futures.size()];
+            this.polledOutcomes = new WorkerExchange.WorkerOutcome[futures.size()];
         }
 
         public boolean allDone() {
@@ -444,6 +452,16 @@ public final class ParallelEnginePool {
             return true;
         }
 
+        public int runningCount() {
+            int n = 0;
+            for (int i = 0; i < futures.size(); i++) {
+                if (!futures.get(i).isDone()) {
+                    n++;
+                }
+            }
+            return n;
+        }
+
         public void cancel() {
             control.cancelled.set(true);
         }
@@ -452,18 +470,41 @@ public final class ParallelEnginePool {
             return control.totalNodes.get();
         }
 
-        public List<WorkerExchange.WorkerOutcome> collectOutcomes() {
+        /** 非阻塞轮询单个 Worker：若已完成则立即返回其提案，否则返回 null（绝不阻塞主线程）。 */
+        public WorkerExchange.WorkerOutcome pollDone(int index) {
+            if (index < 0 || index >= futures.size()) {
+                return null;
+            }
+            if (polledFlags[index]) {
+                return polledOutcomes[index];
+            }
+            Future<WorkerExchange.WorkerOutcome> f = futures.get(index);
+            if (!f.isDone()) {
+                return null;
+            }
+            polledFlags[index] = true;
+            try {
+                polledOutcomes[index] = f.get();
+            } catch (Throwable ignored) {
+                polledOutcomes[index] = null;
+            }
+            return polledOutcomes[index];
+        }
+
+        /** 仅收集已完成的 Worker 结果（非阻塞，配合硬超时前台退出，绝不因卡死 Worker 挂死主线程）。 */
+        public List<WorkerExchange.WorkerOutcome> collectDoneOutcomes() {
             List<WorkerExchange.WorkerOutcome> out = new ArrayList<WorkerExchange.WorkerOutcome>(futures.size());
             for (int i = 0; i < futures.size(); i++) {
-                try {
-                    WorkerExchange.WorkerOutcome o = futures.get(i).get();
-                    if (o != null) {
-                        out.add(o);
-                    }
-                } catch (Throwable ignored) {
+                WorkerExchange.WorkerOutcome o = pollDone(i);
+                if (o != null) {
+                    out.add(o);
                 }
             }
             return out;
+        }
+
+        public List<WorkerExchange.WorkerOutcome> collectOutcomes() {
+            return collectDoneOutcomes();
         }
     }
 
@@ -471,6 +512,10 @@ public final class ParallelEnginePool {
      * 在后台多核隔离 ClassLoader 上提交一次并发真引擎搜索（主线程仅 <1ms 导出快照列表）。
      */
     public static RunningJob submit(World liveRoot, long budgetMs, int maxNodes, boolean expensive) {
+        return submit(liveRoot, budgetMs, maxNodes, expensive, "");
+    }
+
+    public static RunningJob submit(World liveRoot, long budgetMs, int maxNodes, boolean expensive, String boardKey) {
         final List<Object[]> snapshotEntries = liveRoot.exportSnapshotEntries();
         final boolean potionsOffered = Limits.potionsOffered();
         final String[] slotDirectives = captureSlotDirectives();
@@ -478,25 +523,34 @@ public final class ParallelEnginePool {
         final boolean countGrowth = sts1solver.search.GrowthBook.counting();
         final String escapeMode = sts1solver.search.EscapePolicy.mode().label;
         final int maxLayers = expensive ? 180 : 100;
+        final String safeBoardKey = boardKey == null ? "" : boardKey;
 
         List<WorkerExchange.TaskSpec> tasks = buildTaskSpecs(
                 usablePotions, budgetMs, maxNodes, maxLayers, expensive,
-                potionsOffered, slotDirectives, countGrowth, escapeMode);
+                potionsOffered, slotDirectives, countGrowth, escapeMode, safeBoardKey);
 
         final WorkerExchange.SharedControl ctrl = new WorkerExchange.SharedControl();
         List<Future<WorkerExchange.WorkerOutcome>> futures =
                 new ArrayList<Future<WorkerExchange.WorkerOutcome>>(tasks.size());
 
+        int quarantined = 0;
         for (int i = 0; i < tasks.size(); i++) {
             final WorkerSlot slot = SLOTS[i % WORKER_COUNT];
+            if (!slot.busy.compareAndSet(false, true)) {
+                quarantined++;
+                long heldMs = Math.max(0L, System.currentTimeMillis() - slot.busySinceMs);
+                Log.warn("gen3 parallel: worker-" + slot.id + " is still quarantined (" + heldMs + "ms); skipping reuse");
+                continue;
+            }
+            slot.busySinceMs = System.currentTimeMillis();
             final WorkerExchange.TaskSpec spec = tasks.get(i);
             futures.add(POOL.submit(new Callable<WorkerExchange.WorkerOutcome>() {
                 @Override
                 public WorkerExchange.WorkerOutcome call() {
-                    if (ctrl.cancelled.get() || ctrl.provenWinFound.get()) {
-                        return null;
-                    }
                     try {
+                        if (ctrl.cancelled.get() || ctrl.provenWinFound.get()) {
+                            return null;
+                        }
                         slot.ensureInitialized();
                         slot.hydrateStaticBaseOnce();
                         if (ctrl.cancelled.get() || ctrl.provenWinFound.get()) {
@@ -510,16 +564,21 @@ public final class ParallelEnginePool {
                                 spec.workerId, spec.potionLimit, false, false, false, false,
                                 9999, 9999, 0, 0, 0L, "worker-exception",
                                 cause.getClass().getSimpleName() + ": " + cause.getMessage(), null);
+                    } finally {
+                        slot.busy.set(false);
                     }
                 }
             }));
         }
-        return new RunningJob(ctrl, futures, System.currentTimeMillis(), budgetMs, tasks.size());
+        if (futures.isEmpty()) {
+            throw new IllegalStateException("all " + quarantined + " parallel worker(s) currently quarantined");
+        }
+        return new RunningJob(ctrl, futures, System.currentTimeMillis(), budgetMs, futures.size());
     }
 
     private static List<WorkerExchange.TaskSpec> buildTaskSpecs(
             int usablePotions, long budgetMs, int maxNodes, int maxLayers, boolean expensive,
-            boolean potionsOffered, String[] slotDirectives, boolean countGrowth, String escapeMode) {
+            boolean potionsOffered, String[] slotDirectives, boolean countGrowth, String escapeMode, String boardKey) {
         List<WorkerExchange.TaskSpec> specs = new ArrayList<WorkerExchange.TaskSpec>(WORKER_COUNT);
         if (usablePotions > 0 && potionsOffered) {
             // 异构 4 核战略分工（打破 4 核集体龟缩）：
@@ -528,45 +587,45 @@ public final class ParallelEnginePool {
             int[] b1 = expensive ? new int[]{12, 28, 56} : new int[]{12, 32, 72};
             specs.add(new WorkerExchange.TaskSpec(0, 0, b0, maxLayers,
                     budgetMs, maxNodes, potionsOffered, slotDirectives, countGrowth, escapeMode,
-                    WorkerExchange.TaskSpec.STYLE_BALANCED));
+                    WorkerExchange.TaskSpec.STYLE_BALANCED, boardKey));
             specs.add(new WorkerExchange.TaskSpec(1, 1, b1, maxLayers,
                     budgetMs, maxNodes, potionsOffered, slotDirectives, countGrowth, escapeMode,
-                    WorkerExchange.TaskSpec.STYLE_BALANCED));
+                    WorkerExchange.TaskSpec.STYLE_BALANCED, boardKey));
             if (WORKER_COUNT >= 3) {
                 int lim2 = usablePotions >= 2 ? 2 : 1;
                 int[] b2 = expensive ? new int[]{10, 24, 48} : new int[]{12, 30, 64};
                 specs.add(new WorkerExchange.TaskSpec(2, lim2, b2, maxLayers + 40,
                         budgetMs, maxNodes, potionsOffered, slotDirectives, countGrowth, escapeMode,
-                        WorkerExchange.TaskSpec.STYLE_AGGRO));
+                        WorkerExchange.TaskSpec.STYLE_AGGRO, boardKey));
             }
             if (WORKER_COUNT >= 4) {
                 int lim3 = usablePotions;
                 int[] b3 = new int[]{8, 16, 36};
                 specs.add(new WorkerExchange.TaskSpec(3, lim3, b3, maxLayers + 50,
                         budgetMs, maxNodes, potionsOffered, slotDirectives, countGrowth, escapeMode,
-                        WorkerExchange.TaskSpec.STYLE_TEMPO_SURVIVAL));
+                        WorkerExchange.TaskSpec.STYLE_TEMPO_SURVIVAL, boardKey));
             }
         } else {
             // 无可用药水：异构 4 核互补（稳健深搜 / 稳健中宽 / 激进抢血速杀核 / 超深节奏生存核）
             specs.add(new WorkerExchange.TaskSpec(0, 0,
                     expensive ? new int[]{10, 24, 52} : new int[]{10, 28, 64, 96}, maxLayers,
                     budgetMs, maxNodes, potionsOffered, slotDirectives, countGrowth, escapeMode,
-                    WorkerExchange.TaskSpec.STYLE_BALANCED));
+                    WorkerExchange.TaskSpec.STYLE_BALANCED, boardKey));
             specs.add(new WorkerExchange.TaskSpec(1, 0,
                     expensive ? new int[]{16, 36, 72} : new int[]{24, 60, 112}, maxLayers,
                     budgetMs, maxNodes, potionsOffered, slotDirectives, countGrowth, escapeMode,
-                    WorkerExchange.TaskSpec.STYLE_BALANCED));
+                    WorkerExchange.TaskSpec.STYLE_BALANCED, boardKey));
             if (WORKER_COUNT >= 3) {
                 specs.add(new WorkerExchange.TaskSpec(2, 0,
                         new int[]{10, 22, 44}, maxLayers + 50,
                         budgetMs, maxNodes, potionsOffered, slotDirectives, countGrowth, escapeMode,
-                        WorkerExchange.TaskSpec.STYLE_AGGRO));
+                        WorkerExchange.TaskSpec.STYLE_AGGRO, boardKey));
             }
             if (WORKER_COUNT >= 4) {
                 specs.add(new WorkerExchange.TaskSpec(3, 0,
                         new int[]{8, 16, 32}, maxLayers + 50,
                         budgetMs, maxNodes, potionsOffered, slotDirectives, countGrowth, escapeMode,
-                        WorkerExchange.TaskSpec.STYLE_TEMPO_SURVIVAL));
+                        WorkerExchange.TaskSpec.STYLE_TEMPO_SURVIVAL, boardKey));
             }
         }
         return specs;

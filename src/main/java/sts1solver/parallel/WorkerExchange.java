@@ -73,17 +73,27 @@ public final class WorkerExchange {
         public final boolean countGrowth;
         public final String escapeMode;
         public final int style;
+        /** 可选棋面摘要键：同一棋面再次点「计算」时，各隔离核直接 resume() 续搜上次停下的搜索树，零重复展开！ */
+        public final String boardKey;
 
         public TaskSpec(int workerId, int potionLimit, int[] beams, int maxLayers,
                         long budgetMs, int maxNodes, boolean potionsOffered,
                         String[] slotDirectives, boolean countGrowth, String escapeMode) {
             this(workerId, potionLimit, beams, maxLayers, budgetMs, maxNodes,
-                    potionsOffered, slotDirectives, countGrowth, escapeMode, STYLE_BALANCED);
+                    potionsOffered, slotDirectives, countGrowth, escapeMode, STYLE_BALANCED, "");
         }
 
         public TaskSpec(int workerId, int potionLimit, int[] beams, int maxLayers,
                         long budgetMs, int maxNodes, boolean potionsOffered,
                         String[] slotDirectives, boolean countGrowth, String escapeMode, int style) {
+            this(workerId, potionLimit, beams, maxLayers, budgetMs, maxNodes,
+                    potionsOffered, slotDirectives, countGrowth, escapeMode, style, "");
+        }
+
+        public TaskSpec(int workerId, int potionLimit, int[] beams, int maxLayers,
+                        long budgetMs, int maxNodes, boolean potionsOffered,
+                        String[] slotDirectives, boolean countGrowth, String escapeMode,
+                        int style, String boardKey) {
             this.workerId = workerId;
             this.potionLimit = potionLimit;
             this.beams = beams;
@@ -95,6 +105,7 @@ public final class WorkerExchange {
             this.countGrowth = countGrowth;
             this.escapeMode = escapeMode;
             this.style = style;
+            this.boardKey = boardKey == null ? "" : boardKey;
         }
     }
 

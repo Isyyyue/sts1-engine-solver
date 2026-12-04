@@ -6102,6 +6102,13 @@ public final class Solver {
          * are endings; a stop request and a spent time/node budget are not.
          */
         private boolean converged() {
+            // Beam-Stack 续搜：若本轮仅因停牌回放配额（promotionLimit）或停牌时间上限被截断，
+            // 且尚未证明无伤最优，保留搜索树为 paused，允许再次点「计算」继续从 deferred 候补栈回溯展开！
+            if (!this.provenOptimal && !this.deferred.isEmpty()
+                    && ((this.promotionLimit > 0 && this.promotedThisRung >= this.promotionLimit)
+                    || (this.parkedCapMs >= 0L && this.parkedSpentMs > this.parkedCapMs))) {
+                return false;
+            }
             return this.frontierDead || "win".equals(this.reason) || "layers".equals(this.reason);
         }
 
@@ -6147,10 +6154,16 @@ public final class Solver {
                 this.nodeBudget = this.maxNodes;
                 Log.info("resume (m00448): node wall lifted cap=+" + slice + " maxNodes=" + this.maxNodes);
             }
+            this.frontierDead = false;
+            this.promotedThisRung = 0;
+            this.promotionLimit = 0;
+            this.promoteExplained = false;
+            this.promoteWhy = null;
             this.parkedCapMs = -1L;
             this.parkedSpentMs = 0L;
             Log.info("resume (m00448): +" + extraMs + "ms layer=" + this.layer + " nodes=" + this.nodes
                     + " frontier=" + this.frontier.size()
+                    + " parked=" + this.deferred.size()
                     + " best=" + (this.best == null ? 0 : this.best.path.size()) + " steps");
             return true;
         }

@@ -283,15 +283,25 @@ public final class Gameplay {
         final sts1solver.parallel.ParallelEnginePool.RunningJob running;
         final String startStamp;
         final long parallelStartedAt;
+        final boolean[] verifiedSlots;
+        Solver.Result earlyVerifiedBest;
+        int earlyVerifiedCount;
+        String firstErr;
+        long firstWinVerifiedMs;
         long lastUiUpdateAt;
         boolean userStopped;
 
         ParallelJob(HybridJob origin, sts1solver.parallel.ParallelEnginePool.RunningJob running,
-                    String startStamp, long parallelStartedAt) {
+                    String startStamp, long parallelStartedAt, Solver.Result baseline) {
             this.origin = origin;
             this.running = running;
             this.startStamp = startStamp;
             this.parallelStartedAt = parallelStartedAt;
+            this.verifiedSlots = new boolean[running.workerCount];
+            this.earlyVerifiedBest = baseline;
+            this.earlyVerifiedCount = 0;
+            this.firstErr = null;
+            this.firstWinVerifiedMs = -1L;
             this.lastUiUpdateAt = 0L;
         }
     }
@@ -2029,10 +2039,11 @@ public final class Gameplay {
         if (parallelMode && sts1solver.parallel.ParallelEnginePool.available() && tierSkipArmed == 0) {
             try {
                 int maxNodes = deepNodes();
+                String boardKey = job.beforeDigest == null ? "" : Digest.stable(job.beforeDigest);
                 sts1solver.parallel.ParallelEnginePool.RunningJob rj =
                         sts1solver.parallel.ParallelEnginePool.submit(
-                                job.liveRoot, job.engineBudgetMs, maxNodes, job.expensive);
-                parallelJob = new ParallelJob(job, rj, Gameplay.boardStamp(), now());
+                                job.liveRoot, job.engineBudgetMs, maxNodes, job.expensive, boardKey);
+                parallelJob = new ParallelJob(job, rj, Gameplay.boardStamp(), now(), hybridVerifiedBest);
                 status = "Gen-3 " + rj.workerCount + "核真引擎后台满速搜索中（主线程 0 掉帧）…";
                 Hud.set(lines());
                 Log.info("gen3 parallel stage 3A started: workers=" + rj.workerCount
@@ -2084,34 +2095,110 @@ public final class Gameplay {
         }
         long nowMs = now();
         long elapsed = Math.max(0L, nowMs - pj.parallelStartedAt);
-        // 硬看门狗超时，防止任何后台 Worker 因极端 Mod 死循环卡死
+        // 硬看门狗超时 + 独立前台退出期限：绝不因为单个后台 Worker 卡死在极端 Mod 调用里而无限阻塞主界面！
         long hardTimeout = pj.running.budgetMs <= 0L ? 600000L : Math.max(4000L, pj.running.budgetMs + 4500L);
-        if (!pj.running.allDone()) {
-            if (elapsed > hardTimeout) {
-                pj.running.cancel();
+        long foregroundDeadline = hardTimeout + 1500L;
+        if (elapsed > hardTimeout) {
+            pj.running.cancel();
+        }
+
+        // 流式首条胜线提前验真（每帧最多验真 1 个刚完成的 Worker，控制帧耗时 < 10ms）：
+        // 某个核提前找到胜线后立刻上屏展示；若是 0 伤 0 药最优胜线直接取消剩余核秒收工！
+        boolean allDone = pj.running.allDone();
+        boolean deadlineExceeded = !allDone && elapsed > foregroundDeadline;
+        if (!allDone && !deadlineExceeded) {
+            String stableNow = Digest.stable(Digest.ofCurrent());
+            boolean boardIntact = pj.origin.beforeDigest == null
+                    || Digest.stable(pj.origin.beforeDigest).equals(stableNow);
+            if (boardIntact) {
+                for (int i = 0; i < pj.running.workerCount; i++) {
+                    if (pj.verifiedSlots[i]) {
+                        continue;
+                    }
+                    sts1solver.parallel.WorkerExchange.WorkerOutcome o = pj.running.pollDone(i);
+                    if (o == null) {
+                        continue;
+                    }
+                    pj.verifiedSlots[i] = true;
+                    Log.info("gen3 parallel worker-" + o.workerId + " (early): win=" + o.win + " esc=" + o.escaped
+                            + " hpLoss=" + o.hpLoss + " net=" + o.netHpValue + " pot=" + o.potionsUsed
+                            + " nodes=" + o.nodes + " ms=" + o.elapsedMs + " reason=" + o.reason
+                            + (o.error != null ? " err=" + o.error : ""));
+                    if (o.error != null && pj.firstErr == null) {
+                        pj.firstErr = o.error;
+                    }
+                    if (o.actions != null && !o.actions.isEmpty()) {
+                        Solver.Result r = sts1solver.search.HybridVerifier.verifyWorkerOutcome(
+                                pj.origin.liveRoot, o, pj.origin.startHp, pj.running.totalNodes(),
+                                Math.max(1L, nowMs - pj.origin.startedAt));
+                        Gameplay.repairStaticsDuringSearch();
+                        if (r != null) {
+                            pj.earlyVerifiedCount++;
+                            if (sts1solver.search.HybridVerifier.isBetter(r, pj.earlyVerifiedBest)) {
+                                pj.earlyVerifiedBest = r;
+                                if ((r.win || r.escaped) && !r.forcedUnsatisfied) {
+                                    if (pj.firstWinVerifiedMs < 0L) {
+                                        pj.firstWinVerifiedMs = Math.max(1L, nowMs - pj.origin.startedAt);
+                                        Log.info("gen3 parallel early-win verified in " + pj.firstWinVerifiedMs
+                                                + "ms (worker-" + o.workerId + " hpLoss=" + r.hpLoss
+                                                + " pot=" + r.potionsUsed + " optimal=" + r.provenOptimal + ")");
+                                    }
+                                    // 提前上屏展示已验真的胜线，其余核继续后台寻找更省血/更少药路线
+                                    smartPlan = r;
+                                    showPlan(r);
+                                    if (r.provenOptimal) {
+                                        pj.running.cancel();
+                                        parallelJob = null;
+                                        sts1solver.parallel.ParallelEnginePool.noteSuccess();
+                                        Log.info("gen3 parallel EARLY-COMPLETE (proven optimal): totalNodes="
+                                                + pj.running.totalNodes() + " wallMs=" + (nowMs - pj.origin.startedAt)
+                                                + " best=" + r.summary());
+                                        adoptHybridFinal(pj.origin, r, !pj.userStopped);
+                                        return;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    break; // 每帧最多验真 1 个完成的 Worker，保证 60 FPS
+                }
             }
             if (nowMs - pj.lastUiUpdateAt >= 150L) {
                 pj.lastUiUpdateAt = nowMs;
                 int nodes = pj.running.totalNodes();
                 String budgetStr = pj.running.budgetMs <= 0L ? "不限" : ((pj.running.budgetMs / 1000L) + "s");
+                String earlyTag = (pj.earlyVerifiedBest != null && (pj.earlyVerifiedBest.win || pj.earlyVerifiedBest.escaped))
+                        ? (" · 已验真胜线(-" + pj.earlyVerifiedBest.hpLoss + "血)，精炼中") : "";
                 status = "Gen-3 " + pj.running.workerCount + "核真引擎中 · 已查 "
-                        + nodes + " 节点 · " + (elapsed / 1000L) + "s/" + budgetStr;
+                        + nodes + " 节点 · " + (elapsed / 1000L) + "s/" + budgetStr + earlyTag;
                 Hud.set(lines());
             }
             return;
         }
 
-        // 所有后台 Worker 已结束：汇总并按优劣排序，在主 ClassLoader 真引擎沙盒内实跑验真
+        if (deadlineExceeded) {
+            Log.warn("gen3 parallel foreground deadline reached (" + elapsed + "ms): "
+                    + pj.running.runningCount() + " stuck worker(s) quarantined until thread exit; adopting verified results");
+            pj.running.cancel();
+        }
+
+        // 所有后台 Worker 已结束（或到达独立前台退出期限）：验真尚未验真的已完成提案，绝不阻塞等待卡死线程
         parallelJob = null;
         HybridJob originJob = pj.origin;
-        List<sts1solver.parallel.WorkerExchange.WorkerOutcome> outcomes = pj.running.collectOutcomes();
         int totalNodes = pj.running.totalNodes();
         long wallMs = Math.max(1L, now() - originJob.startedAt);
-        String firstErr = null;
-        List<sts1solver.parallel.WorkerExchange.WorkerOutcome> candidates =
+        String firstErr = pj.firstErr;
+        List<sts1solver.parallel.WorkerExchange.WorkerOutcome> remainingCandidates =
                 new ArrayList<sts1solver.parallel.WorkerExchange.WorkerOutcome>();
-        for (int i = 0; i < outcomes.size(); i++) {
-            sts1solver.parallel.WorkerExchange.WorkerOutcome o = outcomes.get(i);
+        for (int i = 0; i < pj.running.workerCount; i++) {
+            if (pj.verifiedSlots[i]) {
+                continue;
+            }
+            sts1solver.parallel.WorkerExchange.WorkerOutcome o = pj.running.pollDone(i);
+            if (o == null) {
+                continue;
+            }
+            pj.verifiedSlots[i] = true;
             Log.info("gen3 parallel worker-" + o.workerId + ": win=" + o.win + " esc=" + o.escaped
                     + " hpLoss=" + o.hpLoss + " net=" + o.netHpValue + " pot=" + o.potionsUsed
                     + " nodes=" + o.nodes + " ms=" + o.elapsedMs + " reason=" + o.reason
@@ -2120,10 +2207,10 @@ public final class Gameplay {
                 firstErr = o.error;
             }
             if (o.actions != null && !o.actions.isEmpty()) {
-                candidates.add(o);
+                remainingCandidates.add(o);
             }
         }
-        java.util.Collections.sort(candidates, new java.util.Comparator<sts1solver.parallel.WorkerExchange.WorkerOutcome>() {
+        java.util.Collections.sort(remainingCandidates, new java.util.Comparator<sts1solver.parallel.WorkerExchange.WorkerOutcome>() {
             @Override
             public int compare(sts1solver.parallel.WorkerExchange.WorkerOutcome a,
                                sts1solver.parallel.WorkerExchange.WorkerOutcome b) {
@@ -2149,12 +2236,11 @@ public final class Gameplay {
             return;
         }
 
-        Solver.Result bestVerified = hybridVerifiedBest;
-        int verifiedParallelCount = 0;
-        // 验真所有后台 Worker 候选（最多 4 条，每条约 3~8ms），不提前 break，确保 Solver.better（含低血量生存加权）跨档择出真正最优线！
-        int tries = Math.min(4, candidates.size());
+        Solver.Result bestVerified = pj.earlyVerifiedBest;
+        int verifiedParallelCount = pj.earlyVerifiedCount;
+        int tries = Math.min(4, remainingCandidates.size());
         for (int i = 0; i < tries; i++) {
-            sts1solver.parallel.WorkerExchange.WorkerOutcome cand = candidates.get(i);
+            sts1solver.parallel.WorkerExchange.WorkerOutcome cand = remainingCandidates.get(i);
             Solver.Result r = sts1solver.search.HybridVerifier.verifyWorkerOutcome(
                     originJob.liveRoot, cand, originJob.startHp, totalNodes, wallMs);
             Gameplay.repairStaticsDuringSearch();
@@ -2174,6 +2260,7 @@ public final class Gameplay {
         if (hasVerifiedWin || cleanExhaustedNoWin) {
             sts1solver.parallel.ParallelEnginePool.noteSuccess();
             Log.info("gen3 parallel COMPLETE: totalNodes=" + totalNodes + " wallMs=" + wallMs
+                    + (pj.firstWinVerifiedMs > 0L ? (" firstWinMs=" + pj.firstWinVerifiedMs) : "")
                     + " workers=" + pj.running.workerCount + " best=" + bestVerified.summary());
             adoptHybridFinal(originJob, bestVerified, !pj.userStopped);
             return;
@@ -2182,7 +2269,7 @@ public final class Gameplay {
         // 若未拿到验真胜线且存在 Worker 异常或极少节点提前死枝（例如缺少某项补丁/Mod不兼容）：
         // 绝不把残缺的 12 节点 no-win 当成最终结论！立刻触发断路器并无缝降级单核 Gen-3 8ms 深搜兜底！
         String why = firstErr != null ? firstErr
-                : (verifiedParallelCount == 0 ? ("0/" + candidates.size() + " verified")
+                : (verifiedParallelCount == 0 ? ("0/" + remainingCandidates.size() + " verified")
                 : ("no-win with low nodes=" + totalNodes));
         Log.warn("gen3 parallel fallback to single-core Gen-3 8ms (" + why + ")");
         sts1solver.parallel.ParallelEnginePool.noteFailure(why);

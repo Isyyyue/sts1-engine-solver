@@ -211,31 +211,60 @@ public final class WorkerRunner {
         }
     }
 
-    /** 在隔离 Worker 内部执行一条完整的真引擎搜索任务，返回纯数据 {@link WorkerExchange.WorkerOutcome}。 */
+    // 同一棋面续搜缓存（每个隔离 Worker ClassLoader 独享一份，切局面立即释放，零内存泄漏）
+    private static Solver.Session cachedSession;
+    private static String cachedBoardKey = "";
+    private static int cachedPotionLimit = -1;
+    private static int cachedStyle = -1;
+
+    public static void clearCachedSession() {
+        cachedSession = null;
+        cachedBoardKey = "";
+        cachedPotionLimit = -1;
+        cachedStyle = -1;
+    }
+
+    /** 在隔离 Worker 内部执行一条完整的真引擎搜索任务，支持同一棋面无缝 {@code resume()} 续搜。 */
     public static WorkerExchange.WorkerOutcome runSearch(WorkerExchange.TaskSpec spec,
                                                          WorkerExchange.SharedControl ctrl) {
         long start = System.currentTimeMillis();
         ctrl.activeWorkers.incrementAndGet();
         int reportedNodes = 0;
+        boolean resumed = false;
         try {
             initHeadlessEnv();
             applyPolicies(spec);
             ensureCombatStaticsSafe();
             Solver.clearExpandFailures();
-            World root = World.captureLive();
-            int[] beams = (spec.beams == null || spec.beams.length == 0)
-                    ? new int[]{10, 28, 64, 128} : spec.beams;
-            long budgetMs = Math.max(400L, spec.budgetMs);
-            int maxLayers = Math.max(24, spec.maxLayers);
 
-            long[] deadlines = Solver.rungDeadlines(beams.length, budgetMs);
-            int[] widen = beams.length <= 1 ? null : Arrays.copyOfRange(beams, 1, beams.length);
-            Solver.Session session = new Solver.Session(root, beams[0], maxLayers, budgetMs, spec.maxNodes, 0);
-            session.planWidening(widen, deadlines, null);
-            session.limitPotionUses(spec.potionLimit);
-            if (spec.potionLimit < Integer.MAX_VALUE) {
-                session.deferPotionCost(true);
-                session.markTiered();
+            long budgetMs = Math.max(400L, spec.budgetMs);
+            Solver.Session session = null;
+            if (spec.boardKey != null && !spec.boardKey.isEmpty()
+                    && spec.boardKey.equals(cachedBoardKey)
+                    && cachedSession != null && cachedSession.paused()
+                    && cachedPotionLimit == spec.potionLimit
+                    && cachedStyle == spec.style) {
+                if (cachedSession.resume(budgetMs)) {
+                    session = cachedSession;
+                    reportedNodes = session.nodes();
+                    resumed = true;
+                }
+            }
+            if (session == null) {
+                clearCachedSession();
+                World root = World.captureLive();
+                int[] beams = (spec.beams == null || spec.beams.length == 0)
+                        ? new int[]{10, 28, 64, 128} : spec.beams;
+                int maxLayers = Math.max(24, spec.maxLayers);
+                long[] deadlines = Solver.rungDeadlines(beams.length, budgetMs);
+                int[] widen = beams.length <= 1 ? null : Arrays.copyOfRange(beams, 1, beams.length);
+                session = new Solver.Session(root, beams[0], maxLayers, budgetMs, spec.maxNodes, 0);
+                session.planWidening(widen, deadlines, null);
+                session.limitPotionUses(spec.potionLimit);
+                if (spec.potionLimit < Integer.MAX_VALUE) {
+                    session.deferPotionCost(true);
+                    session.markTiered();
+                }
             }
 
             boolean done = false;
@@ -259,11 +288,21 @@ public final class WorkerRunner {
                 r = session.liveSnapshot();
             }
             World.forceRestore();
+            // 若预算截断且仍可续搜，保留本核活跃搜索树与 Deferred 候补栈供同一棋面再次点「计算」时续搜！
+            if (session.paused() && spec.boardKey != null && !spec.boardKey.isEmpty()
+                    && (r == null || !r.provenOptimal)) {
+                cachedSession = session;
+                cachedBoardKey = spec.boardKey;
+                cachedPotionLimit = spec.potionLimit;
+                cachedStyle = spec.style;
+            } else {
+                clearCachedSession();
+            }
             if (r == null) {
                 return new WorkerExchange.WorkerOutcome(
                         spec.workerId, spec.potionLimit, false, false, false, false,
                         9999, 9999, 0, reportedNodes, System.currentTimeMillis() - start,
-                        "empty", null, null);
+                        resumed ? "empty+resumed" : "empty", null, null);
             }
             if (r.win && r.provenOptimal && !r.forcedUnsatisfied) {
                 ctrl.provenWinFound.set(true);
@@ -275,13 +314,14 @@ public final class WorkerRunner {
                 expandErr = null;
             }
             int remMhp = r.win ? 0 : lastStepMonsterHpSum(r);
+            String reasonTag = resumed ? (r.reason + "+resumed") : r.reason;
             return new WorkerExchange.WorkerOutcome(
                     spec.workerId, spec.potionLimit, r.win, r.escaped,
                     r.provenOptimal, r.forcedUnsatisfied,
                     r.hpLoss, netVal, r.potionsUsed,
                     Math.max(reportedNodes, r.totalNodes),
                     System.currentTimeMillis() - start,
-                    r.reason, expandErr, dtos, remMhp);
+                    reasonTag, expandErr, dtos, remMhp);
         } catch (Throwable t) {
             try {
                 World.forceRestore();
