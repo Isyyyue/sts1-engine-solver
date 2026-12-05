@@ -924,9 +924,12 @@ public final class AutoClimbStrategy {
         boolean canWinged = p != null && p.hasRelic("WingedGreaves")
                 && p.getRelic("WingedGreaves").counter > 0;
 
-        // 1. 找出所有合法候选节点（双保险：只要 curr.y >= 0 就强制沿 curr.y + 1 连通边前进，绝不可能跳回第 1 层或跨线跳路线！）
+        // 1. 找出所有合法候选节点：
+        // - 第 1 幕开局 curr=(-1,-1)，第 2/3/4 幕开局 curr 残留为上一幕 Boss 宝箱 (-1,15) 且 firstRoomChosen=false；
+        // - 一旦选过本幕第 1 层（curr.x>=0 && 0<=curr.y<rows），强制严格沿 curr.y + 1 连通边前进，绝不跳线！
         List<MapRoomNode> reachable = new ArrayList<MapRoomNode>();
-        boolean atStart = (curr == null || curr.y < 0);
+        boolean atStart = (curr == null || curr.y < 0
+                || (!firstRoomChosen && (curr.x < 0 || curr.y >= rows)));
         if (atStart) {
             ArrayList<MapRoomNode> row0 = map.get(0);
             for (int x = 0; x < row0.size(); x++) {
