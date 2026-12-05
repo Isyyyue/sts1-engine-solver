@@ -315,15 +315,22 @@ public final class AutoClimbController {
     private static void handleBossRelic() {
         BossRelicSelectScreen brs = AbstractDungeon.bossRelicScreen;
         if (brs == null || brs.relics == null || brs.relics.isEmpty()) return;
+        // 若已有遗物触发了 isObtained，等待下一帧 BossRelicSelectScreen.update() 自动完成 relicObtainLogic 并关闭界面
+        for (int i = 0; i < brs.relics.size(); i++) {
+            AbstractRelic r = brs.relics.get(i);
+            if (r != null && r.isObtained) {
+                delay(300L);
+                return;
+            }
+        }
         AbstractRelic best = AutoClimbStrategy.pickBossRelic(brs.relics);
         if (best == null) return;
         setStatus("选择 Boss 遗物「" + best.name + "」");
         Log.info("auto-climb [F" + AbstractDungeon.floorNum + "]: boss relic -> " + best.relicId);
-        // 直接调用原生 relicObtainLogic，100% 兼容触屏/键鼠模式并正确关闭界面
-        if (!invoke(brs, "relicObtainLogic", new Class<?>[]{AbstractRelic.class}, new Object[]{best})) {
-            if (best.hb != null) best.hb.clicked = true;
-        }
-        delay(650L);
+        // 严格对齐原版 AbstractRelic.update()：必须先调 best.bossObtainLogic()（真正 obtain() 并置 isObtained=true），
+        // 下一帧 BossRelicSelectScreen.update() 会自动检测到 isObtained=true -> 调用 relicObtainLogic(best) -> 关闭界面！
+        best.bossObtainLogic();
+        delay(700L);
     }
 
     // ==================== 3. 网格选牌（升级/删牌/变化/复制） ====================
@@ -640,22 +647,24 @@ public final class AutoClimbController {
             }
         }
 
-        // 7C. 普通宝箱房
+        // 7C. 普通宝箱房（注意：原版 AbstractChest.open(false) 不会自动置 isOpen=true，必须先置 true 防反复重开！）
         if (room instanceof TreasureRoom) {
             TreasureRoom tr = (TreasureRoom) room;
             if (tr.chest != null && !tr.chest.isOpen) {
                 setStatus("开启宝箱");
+                tr.chest.isOpen = true;
                 tr.chest.open(false);
                 delay(600L);
                 return;
             }
         }
 
-        // 7D. Boss 宝箱房
+        // 7D. Boss 宝箱房（必须先置 isOpen=true 且判断 !trb.choseRelic，防止拿完遗物后反复重新打开 Boss 宝箱！）
         if (room instanceof TreasureRoomBoss) {
             TreasureRoomBoss trb = (TreasureRoomBoss) room;
-            if (trb.chest != null && !trb.chest.isOpen) {
+            if (trb.chest != null && !trb.chest.isOpen && !trb.choseRelic) {
                 setStatus("开启 Boss 宝箱");
+                trb.chest.isOpen = true;
                 trb.chest.open(false);
                 delay(700L);
                 return;
@@ -677,6 +686,11 @@ public final class AutoClimbController {
         if (clickProceed()) {
             setStatus("点击继续前进");
             delay(500L);
+            return;
+        }
+        // Boss 房与 Boss 宝箱房切幕必须由 ProceedButton 触发，绝不可擅自打开上一幕旧地图！
+        if (room instanceof TreasureRoomBoss || room instanceof MonsterRoomBoss) {
+            delay(400L);
             return;
         }
         if (room.phase == AbstractRoom.RoomPhase.COMPLETE && AbstractDungeon.dungeonMapScreen != null) {
