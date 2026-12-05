@@ -73,6 +73,7 @@ public final class AutoClimbController {
     private static String lastStateSig = "";
     private static long stateSinceMs = 0L;
     private static boolean recoverTried = false;
+    private static long combatIdleSinceMs = 0L;
 
     private AutoClimbController() {
     }
@@ -98,6 +99,7 @@ public final class AutoClimbController {
         lastStateSig = "";
         stateSinceMs = System.currentTimeMillis();
         recoverTried = false;
+        combatIdleSinceMs = 0L;
         if (on) {
             leftShopFloor = -999;
             lastMapPickFloor = -999;
@@ -228,20 +230,39 @@ public final class AutoClimbController {
         lastStateSig = "";
         ModernPanel.ensureSolverOnForAutoClimb();
         if (Gameplay.quickSearching()) {
+            combatIdleSinceMs = 0L;
             statusText = "战斗中：Gen-3 四核求解中…";
             return;
         }
         if (Gameplay.autopilot() || Gameplay.autoplayArmed()) {
+            combatIdleSinceMs = 0L;
             statusText = "战斗中：全自动执行最优路线";
             return;
         }
         // 若求解已完成（例如尽力线或刚进战斗尚未开启自动出牌），立即接管自动执行
         if (Gameplay.hasPlan()) {
+            combatIdleSinceMs = 0L;
             Gameplay.startAutopilotFromAutoClimb();
             statusText = "战斗中：启动自动出牌";
-        } else {
-            statusText = "战斗中：等待开局动画落地自动求解";
+            return;
         }
+        // 关键修复：长战斗（如收藏家/觉醒者/心脏）打完 12 回合尽力线后路线会清空并停机等待点「重新计算」！
+        // 在全自动爬塔模式下，若战斗仍在继续、场面已静默落地超过 1.5s 且可重算，自动触发下一窗口求解并无缝续打！
+        if (Gameplay.canRecompute() && Driver.settled() && !Driver.combatOver()) {
+            long now = System.currentTimeMillis();
+            if (combatIdleSinceMs <= 0L) {
+                combatIdleSinceMs = now;
+            } else if (now - combatIdleSinceMs >= 1500L) {
+                combatIdleSinceMs = 0L;
+                Log.info("auto-climb [F" + AbstractDungeon.floorNum + "]: combat route exhausted, auto-triggering next-window recompute");
+                statusText = "战斗中：自动触发下一阶段重算…";
+                Gameplay.recompute();
+                return;
+            }
+        } else {
+            combatIdleSinceMs = 0L;
+        }
+        statusText = "战斗中：等待开局动画落地自动求解";
     }
 
     // ==================== 1. 选牌界面 ====================

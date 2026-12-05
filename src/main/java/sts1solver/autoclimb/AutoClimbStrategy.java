@@ -517,13 +517,22 @@ public final class AutoClimbStrategy {
                 if (copies < 2) allowDup = true;
             }
         } else if ("WATCHER".equals(ch)) {
-            int wCalm1 = 0, wAct1Dmg = 0;
+            int wCalm1 = 0, wCoreDmg = 0, wDraw = 0;
             for (int i = 0; i < deck.size(); i++) {
                 AbstractCard d = deck.get(i);
                 if (d == null || d.cardID == null) continue;
-                if ("InnerPeace".equals(d.cardID) || "FearNoEvil".equals(d.cardID)) wCalm1++;
-                if ("Tantrum".equals(d.cardID) || "Wallop".equals(d.cardID) || "CutThroughFate".equals(d.cardID)
-                        || "EmptyFist".equals(d.cardID) || "BowlingBash".equals(d.cardID)) wAct1Dmg++;
+                String did = d.cardID;
+                if ("InnerPeace".equals(did) || "FearNoEvil".equals(did)) wCalm1++;
+                if ("Tantrum".equals(did) || "Wallop".equals(did) || "CutThroughFate".equals(did)
+                        || "EmptyFist".equals(did) || "BowlingBash".equals(did) || "WheelKick".equals(did)
+                        || "Conclude".equals(did) || "ReachHeaven".equals(did) || "CarveReality".equals(did)
+                        || "SandsOfTime".equals(did) || "Ragnarok".equals(did) || "FlurryOfBlows".equals(did)) {
+                    wCoreDmg++;
+                }
+                if ("Adaptation".equals(did) || "EmptyMind".equals(did) || "Scrawl".equals(did)
+                        || "CutThroughFate".equals(did) || "WheelKick".equals(did) || "Sanctity".equals(did)) {
+                    wDraw++;
+                }
             }
             if ("Adaptation".equals(id)) {
                 if (copies >= 2) sc -= 80; else { sc += 52; allowDup = true; }
@@ -532,23 +541,37 @@ public final class AutoClimbStrategy {
             } else if ("TalkToTheHand".equals(id)) {
                 if (copies >= 2) sc -= 75; else { sc += 42; allowDup = true; }
             } else if ("InnerPeace".equals(id) || "FearNoEvil".equals(id)) {
-                if (wCalm1 >= 2) sc -= 55; else { sc += 38; allowDup = true; }
+                if (wCalm1 >= 2) sc -= 55; else { sc += (wCalm1 == 0 ? 52 : 38); allowDup = true; }
             } else if ("Tantrum".equals(id)) {
-                if (copies >= 2) sc -= 70; else { sc += (copies == 0 ? 40 : 12); allowDup = true; }
+                if (copies >= 2) sc -= 70; else { sc += (copies == 0 ? 48 : 14); allowDup = true; }
             } else if ("Scrawl".equals(id)) {
-                if (copies >= 1) sc -= 75; else sc += 42;
+                if (copies >= 1) sc -= 75; else sc += 44;
             } else if ("Vault".equals(id)) {
                 if (copies >= 1) sc -= 75; else sc += 38;
             } else if ("EmptyMind".equals(id)) {
-                if (copies >= 2) sc -= 65; else { sc += 30; allowDup = true; }
+                if (copies >= 2) sc -= 65; else { sc += 34; allowDup = true; }
             } else if ("Halt".equals(id)) {
                 if (copies >= 1) sc -= 60; else sc += 22;
             } else if ("Wallop".equals(id) || "CutThroughFate".equals(id) || "EmptyFist".equals(id) || "BowlingBash".equals(id)) {
-                if (act == 1 && wAct1Dmg < 2 && copies == 0) sc += 26;
+                // 关键修复：全幕保底至少 1~2 张真正输出/过牌打击（不再限第 1 幕！防止只带暴怒+2打击裸打第 2 幕 Boss）
+                if (wCoreDmg < 2 && copies == 0) sc += 36;
+                else if ("CutThroughFate".equals(id) && wDraw < 2 && copies == 0) sc += 24;
                 else sc -= 36;
-            } else if ("Protect".equals(id) || "ThirdEye".equals(id) || "ClearTheMind".equals(id)
-                    || "Crescendo".equals(id) || "Wireheading".equals(id) || "WheelKick".equals(id)
-                    || "ReachHeaven".equals(id) || "DeceiveReality".equals(id) || "Sanctity".equals(id)
+            } else if ("WheelKick".equals(id) || "Conclude".equals(id) || "ReachHeaven".equals(id)
+                    || "CarveReality".equals(id) || "FlurryOfBlows".equals(id) || "SandsOfTime".equals(id)) {
+                if (wCoreDmg == 0 && copies == 0) sc += 28;
+                else if (wCoreDmg < 2 && act == 1 && copies == 0) sc += 16;
+                else sc -= 48;
+            } else if ("ClearTheMind".equals(id) || "Meditate".equals(id)) {
+                // 缺 1 费平静时允许拿 1 张宁静/冥想过渡，避免全牌库只有 2 费警惕卡死节奏
+                if (wCalm1 == 0 && copies == 0) sc += 18;
+                else sc -= 55;
+            } else if ("Sanctity".equals(id)) {
+                if (wDraw < 2 && copies == 0) sc += 16;
+                else sc -= 45;
+            } else if ("Protect".equals(id) || "ThirdEye".equals(id)
+                    || "Crescendo".equals(id) || "Wireheading".equals(id)
+                    || "DeceiveReality".equals(id)
                     || "LessonLearned".equals(id) || "Omniscience".equals(id) || "Ragnarok".equals(id)
                     || "Blasphemy".equals(id) || "CrushJoints".equals(id) || "EmptyBody".equals(id)) {
                 sc -= 55;
