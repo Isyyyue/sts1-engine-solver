@@ -117,7 +117,7 @@ try {
     # in the jar because many mods ship a root ModTheSpire.json and getResourceAsStream("/ModTheSpire.json")
     # returns whichever jar the classloader reaches first -- the 1.0.0 report bundle printed another
     # mod's "5.56.0" for exactly that reason.
-    $mtsVersion = (Get-Content (Join-Path $resDir 'ModTheSpire.json') -Raw | ConvertFrom-Json).version
+    $mtsVersion = (Get-Content (Join-Path $resDir 'ModTheSpire.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version
     Set-Content -Path (Join-Path $classesDir 'sts1-engine-solver.version') -Value $mtsVersion -Encoding ascii -NoNewline
 
     # ZipArchive writes the entries ourselves: CreateFromDirectory on Windows PowerShell stores
