@@ -464,9 +464,10 @@ public final class AutoClimbController {
             return;
         }
         MapRoomNode curr = AbstractDungeon.getCurrMapNode();
-        // 注意：原版 AbstractDungeon.nextRoomTransition() 会把 currMapNode=nextRoom，但从不把 nextRoom 清回 null！
-        // 因此判断“正在切房中”必须检查 isFadingOut/waitingOnFadeOut 或 (nextRoom != null && nextRoom != curr)！
-        if (AbstractDungeon.isFadingOut || AbstractDungeon.waitingOnFadeOut
+        // 注意：原版 AbstractDungeon.nextRoomTransition() 不会把 nextRoom 清回 null，
+        // 且原版 legacy 字段 waitingOnFadeOut 一旦置 true 后整幕永不复位，绝不可检查 waitingOnFadeOut！
+        // 正确判断“正在切房中”只看 isFadingOut 或 (nextRoom != null && nextRoom != curr)。
+        if (AbstractDungeon.isFadingOut
                 || (AbstractDungeon.nextRoom != null && AbstractDungeon.nextRoom != curr)) {
             return; // 切房过渡已触发，禁止重复选节点！
         }
@@ -688,7 +689,21 @@ public final class AutoClimbController {
     // ==================== 辅助工具 ====================
 
     private static boolean tryRecoverStuck(AbstractDungeon.CurrentScreen screen, AbstractRoom room) {
-        Log.warn("auto-climb: attempting stuck recovery at screen=" + screen + " room=" + room.getClass().getSimpleName());
+        if (screen == AbstractDungeon.CurrentScreen.MAP) {
+            MapRoomNode curr = AbstractDungeon.getCurrMapNode();
+            MapRoomNode nr = AbstractDungeon.nextRoom;
+            MapRoomNode pick = AutoClimbStrategy.pickNextMapNode(AbstractDungeon.map, curr, AbstractDungeon.firstRoomChosen);
+            Log.warn("auto-climb: MAP stuck diag curr=" + (curr == null ? "null" : ("(" + curr.x + "," + curr.y + ")"))
+                    + " nextRoom=" + (nr == null ? "null" : ("(" + nr.x + "," + nr.y + ")"))
+                    + " sameRef=" + (nr == curr)
+                    + " fadingOut=" + AbstractDungeon.isFadingOut
+                    + " anim=" + hasAnimatingMapNode()
+                    + " first=" + AbstractDungeon.firstRoomChosen
+                    + " phase=" + room.phase
+                    + " pick=" + (pick == null ? "null" : ("(" + pick.x + "," + pick.y + ")")));
+        } else {
+            Log.warn("auto-climb: attempting stuck recovery at screen=" + screen + " room=" + room.getClass().getSimpleName());
+        }
         if (clickProceed()) return true;
         if (screen != AbstractDungeon.CurrentScreen.NONE && screen != AbstractDungeon.CurrentScreen.MAP) {
             if (clickCancel()) return true;
