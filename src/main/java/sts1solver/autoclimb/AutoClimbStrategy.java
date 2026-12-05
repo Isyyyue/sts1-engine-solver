@@ -2,6 +2,7 @@ package sts1solver.autoclimb;
 
 import com.megacrit.cardcrawl.cards.AbstractCard;
 import com.megacrit.cardcrawl.characters.AbstractPlayer;
+import com.megacrit.cardcrawl.core.Settings;
 import com.megacrit.cardcrawl.dungeons.AbstractDungeon;
 import com.megacrit.cardcrawl.map.MapRoomNode;
 import com.megacrit.cardcrawl.potions.AbstractPotion;
@@ -172,6 +173,12 @@ public final class AutoClimbStrategy {
             "Apotheosis", "Master of Strategy", "PanicButton", "Dark Shackles"
     ));
     private static final Map<String, Integer> BOSS_RELIC_TIER = new HashMap<String, Integer>();
+    private static final Set<String> WEAK_CHEST_RELICS = new HashSet<String>(Arrays.asList(
+            "Boot", "CeramicFish", "Darkstone Periapt", "Dream Catcher", "Juzu Bracelet",
+            "Tiny Chest", "Blue Candle", "Bottled Flame", "Regal Pillow", "The Specimen",
+            "StrikeDummy", "Smiling Mask", "MawBank", "Whetstone", "War Paint", "Matryoshka",
+            "Periapt", "StoneCalendar", "Omamori"
+    ));
     private static final Set<String> TOP_SHOP_RELICS = new HashSet<String>(Arrays.asList(
             "Membership Card", "The Courier", "Bag of Preparation", "ClockworkSouvenir", "OrangePellets",
             "Incense Burner", "FossilizedHelix", "Torii", "TungstenRod", "Kunai", "Shuriken",
@@ -235,7 +242,7 @@ public final class AutoClimbStrategy {
         BOSS_RELIC_TIER.put("SlaversCollar", 85);
         BOSS_RELIC_TIER.put("Philosopher's Stone", 82);
         BOSS_RELIC_TIER.put("Sozu", 80);
-        BOSS_RELIC_TIER.put("Velvet Choker", 76);
+        BOSS_RELIC_TIER.put("Velvet Choker", 32);
         BOSS_RELIC_TIER.put("Astrolabe", 82);
         BOSS_RELIC_TIER.put("Pandora's Box", 84);
         BOSS_RELIC_TIER.put("Empty Cage", 78);
@@ -601,7 +608,12 @@ public final class AutoClimbStrategy {
             int sc = BOSS_RELIC_TIER.containsKey(r.relicId) ? BOSS_RELIC_TIER.get(r.relicId).intValue() : 65;
             if (curEnergy <= 3 && isEnergyBossRelic(r.relicId)) sc += 18;
             if ("Coffee Dripper".equals(r.relicId) && !hasSustain) sc -= 22;
-            if ("Velvet Choker".equals(r.relicId) && ("THE_SILENT".equals(ch) || "WATCHER".equals(ch))) sc -= 40;
+            // 天鹅绒项圈把每回合锁死在 6 张牌以内，直接卡死后期消耗/过牌/小刀/姿态体系，全职业强力避开！
+            if ("Velvet Choker".equals(r.relicId)) {
+                if ("THE_SILENT".equals(ch) || "WATCHER".equals(ch)) sc -= 40;
+                else if ("DEFECT".equals(ch)) sc -= 28;
+                else sc -= 22;
+            }
             if ("Snecko Eye".equals(r.relicId) && "WATCHER".equals(ch)) sc -= 25;
             if ("Snecko Eye".equals(r.relicId) && p != null && p.hasRelic("Runic Pyramid")) sc -= 80;
             if ("Runic Pyramid".equals(r.relicId) && p != null && p.hasRelic("Snecko Eye")) sc -= 80;
@@ -618,7 +630,7 @@ public final class AutoClimbStrategy {
     private static boolean isEnergyBossRelic(String id) {
         return "Coffee Dripper".equals(id) || "Cursed Key".equals(id) || "Fusion Hammer".equals(id)
                 || "SlaversCollar".equals(id) || "Philosopher's Stone".equals(id) || "Sozu".equals(id)
-                || "Velvet Choker".equals(id) || "Busted Crown".equals(id) || "Ectoplasm".equals(id)
+                || "Busted Crown".equals(id) || "Ectoplasm".equals(id)
                 || "Runic Dome".equals(id) || "Mark of Pain".equals(id) || "HoveringKite".equals(id)
                 || "Nuclear Battery".equals(id);
     }
@@ -631,7 +643,10 @@ public final class AutoClimbStrategy {
         int hp = p != null ? p.currentHealth : 50;
         int maxHp = p != null ? Math.max(1, p.maxHealth) : 70;
         int pct = (hp * 100) / maxHp;
-        boolean beforeBoss = AbstractDungeon.getCurrMapNode() != null && AbstractDungeon.getCurrMapNode().y >= 13;
+        MapRoomNode currNode = AbstractDungeon.getCurrMapNode();
+        int act = Math.max(1, AbstractDungeon.actNum);
+        int currY = currNode != null ? currNode.y : -1;
+        boolean beforeBoss = currNode != null && currY >= 13;
         int restLine = beforeBoss ? 68 : 55;
         if (p != null && p.hasRelic("Meat on the Bone") && pct >= 42 && !beforeBoss) {
             restLine = 42;
@@ -648,6 +663,22 @@ public final class AutoClimbStrategy {
             else if (o instanceof DigOption) dig = o;
             else if (o instanceof TokeOption) toke = o;
             else if (o instanceof RecallOption) recall = o;
+        }
+
+        // 三色钥匙规划（红宝石）：开启终幕且未拿红钥匙时，第 3 幕保底必拿！
+        boolean needRuby = Settings.isFinalActAvailable && !Settings.hasRubyKey && recall != null;
+        if (needRuby && act == 3) {
+            boolean hasLaterRest = hasFutureRestRoom(AbstractDungeon.map, currNode);
+            // 若已是第 3 幕最后篝火（y>=13 或后路再无篝火），除非极限垂危(<25%HP 且后路还有火)，必须拿红钥匙见心脏！
+            if (beforeBoss || !hasLaterRest) {
+                if (!(rest != null && pct < 25 && hasLaterRest)) {
+                    return recall;
+                }
+            }
+            // 第 3 幕中后段血量健康且不急着回血时，可提前把红钥匙拿掉，把 Boss 前最后篝火留给敲牌/回血
+            if (currY >= 9 && pct >= 76 && lift == null && smith == null) {
+                return recall;
+            }
         }
 
         if (rest != null && pct < restLine) {
@@ -672,6 +703,31 @@ public final class AutoClimbStrategy {
             return recall;
         }
         return anyUsable;
+    }
+
+    private static boolean hasFutureRestRoom(ArrayList<ArrayList<MapRoomNode>> map, MapRoomNode curr) {
+        if (map == null || curr == null || curr.y < 0 || curr.y + 1 >= map.size()) {
+            return false;
+        }
+        Set<MapRoomNode> frontier = new HashSet<MapRoomNode>();
+        frontier.add(curr);
+        for (int y = curr.y; y < map.size() - 1 && !frontier.isEmpty(); y++) {
+            ArrayList<MapRoomNode> nextRow = map.get(y + 1);
+            Set<MapRoomNode> nextFrontier = new HashSet<MapRoomNode>();
+            for (MapRoomNode u : frontier) {
+                for (int x = 0; x < nextRow.size(); x++) {
+                    MapRoomNode v = nextRow.get(x);
+                    if (v != null && v.getRoom() != null && u.isConnectedTo(v)) {
+                        if (v.getRoom() instanceof RestRoom) {
+                            return true;
+                        }
+                        nextFrontier.add(v);
+                    }
+                }
+            }
+            frontier = nextFrontier;
+        }
+        return false;
     }
 
     // ==================== 4. 网格选牌（升级/删牌/变化/复制） ====================
@@ -955,30 +1011,49 @@ public final class AutoClimbStrategy {
         if (reachable.isEmpty()) return null;
         if (reachable.size() == 1) return reachable.get(0);
 
-        // 2. 自底向上 DP 评估从任意节点通往 Boss 的最优路径总价值
-        Map<MapRoomNode, Double> dp = new HashMap<MapRoomNode, Double>();
+        // 2. 二维自底向上 DP：dp[node][e] 表示从 node 走到 Boss、恰好再打 e(0..3) 个精英时的最优路线总分。
+        // 严格落实“每幕至少打 2 个精英”保底战力规划（持有昆虫标本/黑星时目标 3 精英），避免开局误入 0~1 精英贫瘠路线！
+        boolean eliteRelicBoost = p != null && (p.hasRelic("PreservedInsect") || p.hasRelic("Black Star"));
+        int elitesDone = countTakenElitesThisAct(map, curr);
+        int targetElites = eliteRelicBoost ? 3 : 2;
+        int elitesNeeded = Math.max(0, targetElites - elitesDone);
+        final int MAX_E = 3;
+
+        Map<MapRoomNode, double[]> dp = new HashMap<MapRoomNode, double[]>();
         for (int y = rows - 1; y >= 0; y--) {
             ArrayList<MapRoomNode> row = map.get(y);
             for (int x = 0; x < row.size(); x++) {
                 MapRoomNode n = row.get(x);
                 if (n == null || n.getRoom() == null) continue;
-                double selfVal = scoreMapNode(n, hpPct, gold, act, y);
-                double bestChild = 0.0;
+                boolean isElite = (n.getRoom() instanceof MonsterRoomElite);
+                double selfVal = scoreMapNode(n, hpPct, gold, act, y, eliteRelicBoost, elitesNeeded);
+                double[] cur = new double[MAX_E + 1];
+                Arrays.fill(cur, Double.NEGATIVE_INFINITY);
+
                 boolean hasChild = false;
                 if (y + 1 < rows) {
                     ArrayList<MapRoomNode> nr = map.get(y + 1);
                     for (int nx = 0; nx < nr.size(); nx++) {
                         MapRoomNode child = nr.get(nx);
                         if (child != null && n.isConnectedTo(child) && dp.containsKey(child)) {
-                            double v = dp.get(child).doubleValue();
-                            if (!hasChild || v > bestChild) {
-                                bestChild = v;
-                                hasChild = true;
+                            hasChild = true;
+                            double[] cd = dp.get(child);
+                            for (int ce = 0; ce <= MAX_E; ce++) {
+                                if (cd[ce] == Double.NEGATIVE_INFINITY) continue;
+                                int ne = Math.min(MAX_E, ce + (isElite ? 1 : 0));
+                                double candVal = selfVal + 0.90 * cd[ce];
+                                if (candVal > cur[ne]) {
+                                    cur[ne] = candVal;
+                                }
                             }
                         }
                     }
                 }
-                dp.put(n, Double.valueOf(selfVal + 0.85 * bestChild));
+                if (!hasChild) {
+                    int ne = isElite ? 1 : 0;
+                    cur[ne] = selfVal;
+                }
+                dp.put(n, cur);
             }
         }
 
@@ -986,7 +1061,29 @@ public final class AutoClimbStrategy {
         double bestVal = Double.NEGATIVE_INFINITY;
         for (int i = 0; i < reachable.size(); i++) {
             MapRoomNode cand = reachable.get(i);
-            double v = dp.containsKey(cand) ? dp.get(cand).doubleValue() : scoreMapNode(cand, hpPct, gold, act, cand.y);
+            double v;
+            double[] arr = dp.get(cand);
+            if (arr != null) {
+                v = Double.NEGATIVE_INFINITY;
+                for (int e = 0; e <= MAX_E; e++) {
+                    if (arr[e] == Double.NEGATIVE_INFINITY) continue;
+                    double total = arr[e] + eliteQuotaBonus(e, elitesNeeded, hpPct, eliteRelicBoost);
+                    if (total > v) {
+                        v = total;
+                    }
+                }
+            } else {
+                v = scoreMapNode(cand, hpPct, gold, act, cand.y, eliteRelicBoost, elitesNeeded);
+            }
+            // 仅在“下一步立刻撞精英且当前极限残血”时临时避险，绝不影响远期走火+精英的整体规划！
+            if (cand.getRoom() instanceof MonsterRoomElite) {
+                boolean dangerousBurning = cand.hasEmeraldKey && act <= 2 && hpPct < 58;
+                if (hpPct < 42 || dangerousBurning) {
+                    v -= 120.0;
+                } else if (hpPct < 52 && !eliteRelicBoost) {
+                    v -= 45.0;
+                }
+            }
             // 尽量不浪费飞翼靴次数，仅在明显更优时使用
             if (firstRoomChosen && curr != null && !curr.isConnectedTo(cand)) {
                 v -= 18.0;
@@ -999,34 +1096,110 @@ public final class AutoClimbStrategy {
         return best;
     }
 
-    private static double scoreMapNode(MapRoomNode n, int hpPct, int gold, int act, int y) {
+    private static int countTakenElitesThisAct(ArrayList<ArrayList<MapRoomNode>> map, MapRoomNode curr) {
+        int count = 0;
+        if (map == null) return 0;
+        for (int y = 0; y < map.size(); y++) {
+            ArrayList<MapRoomNode> row = map.get(y);
+            if (row == null) continue;
+            for (int x = 0; x < row.size(); x++) {
+                MapRoomNode n = row.get(x);
+                if (n != null && (n.taken || n == curr) && n.getRoom() instanceof MonsterRoomElite) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    private static double eliteQuotaBonus(int futureElites, int elitesNeeded, int hpPct, boolean eliteRelicBoost) {
+        int met = Math.min(futureElites, elitesNeeded);
+        double bonus = 0.0;
+        // 每幕保底前 2 个精英给予强硬达标奖励，确保开局就选进 ≥2 精英的线路！
+        if (met >= 1) bonus += 115.0;
+        if (met >= 2) bonus += 105.0;
+        if (met >= 3) bonus += 70.0; // 昆虫标本 / 黑星第 3 精英额外冲刺奖
+        int extra = futureElites - met;
+        if (extra > 0 && (hpPct >= 68 || eliteRelicBoost)) {
+            bonus += extra * (eliteRelicBoost ? 45.0 : 28.0);
+        }
+        return bonus;
+    }
+
+    private static double scoreMapNode(MapRoomNode n, int hpPct, int gold, int act, int y,
+                                       boolean eliteRelicBoost, int elitesNeeded) {
         AbstractRoom r = n.getRoom();
+        boolean needEmerald = Settings.isFinalActAvailable && !Settings.hasEmeraldKey;
+        boolean needRuby = Settings.isFinalActAvailable && !Settings.hasRubyKey;
         if (r instanceof RestRoom) {
-            if (hpPct < 50) return 38.0;
-            if (hpPct < 70) return 26.0;
-            return 20.0;
+            double rubyBonus = (act == 3 && needRuby) ? 12.0 : 0.0;
+            if (act == 1) {
+                if (hpPct < 55) return 40.0;
+                if (hpPct < 75) return 28.0;
+                return 24.0; // 第1幕敲牌价值极高
+            }
+            if (hpPct < 58) return 42.0 + rubyBonus;
+            if (hpPct < 75) return 28.0 + rubyBonus;
+            return 23.0 + rubyBonus;
         }
         if (r instanceof MonsterRoomElite) {
-            if (n.hasEmeraldKey && hpPct < 72) return -12.0; // 血量不健康别硬冲绿火精英
-            if (hpPct >= 72) return act == 1 && y <= 5 ? 16.0 : 28.0;
-            if (hpPct >= 55) return 12.0;
-            return -20.0; // 残血坚决绕开精英！
+            // 三色钥匙规划（绿宝石）：第 3 幕未拿绿钥匙时，火精英给予超高权重确保路线必过！
+            if (n.hasEmeraldKey && needEmerald) {
+                if (act == 3) {
+                    return 360.0;
+                }
+                if (act == 2) {
+                    if (hpPct >= 72 && y >= 5) return 50.0;
+                    if (hpPct >= 62) return 26.0;
+                    return -12.0;
+                }
+                // 第 1 幕火精英风险极高，仅后期满血或有昆虫标本时打，其余避开
+                return (y >= 8 && (hpPct >= 84 || (eliteRelicBoost && hpPct >= 70))) ? 26.0 : -18.0;
+            }
+            double relicBoost = eliteRelicBoost ? 16.0 : 0.0;
+            double quotaPush = elitesNeeded > 0 ? 10.0 : 0.0;
+            if (act == 1) {
+                if (y <= 5) {
+                    // 第 1 幕 6 层前允许高血量或昆虫标本开冲，但鼓励前 3 层先打小怪
+                    if (hpPct >= 72 || eliteRelicBoost) return 28.0 + relicBoost;
+                    return hpPct >= 58 ? 16.0 + relicBoost : -12.0;
+                }
+                if (hpPct >= 68 || eliteRelicBoost) return 38.0 + relicBoost + quotaPush;
+                if (hpPct >= 52) return 24.0 + relicBoost + quotaPush;
+                return -10.0 + quotaPush;
+            }
+            if (act == 2) {
+                if (hpPct >= 68 || eliteRelicBoost) return 36.0 + relicBoost + quotaPush;
+                if (hpPct >= 52) return 20.0 + relicBoost + quotaPush;
+                return -12.0 + quotaPush;
+            }
+            // 第 3 幕正常精英
+            if (hpPct >= 66 || eliteRelicBoost) return 34.0 + relicBoost + quotaPush;
+            if (hpPct >= 50) return 18.0 + relicBoost + quotaPush;
+            return -12.0 + quotaPush;
         }
         if (r instanceof ShopRoom) {
-            if (gold >= 240) return 26.0;
-            if (gold >= 150) return 16.0;
-            return 4.0;
+            // 金币充裕时商店高优（删基础牌 + 买核心遗物/药水），穷时不白跑
+            if (gold >= 240) return 32.0;
+            if (gold >= 140) return 20.0;
+            if (gold >= 90) return 10.0;
+            return 2.0;
         }
         if (r instanceof TreasureRoom) {
-            return 22.0;
+            return (act == 3 && Settings.isFinalActAvailable && !Settings.hasSapphireKey) ? 30.0 : 22.0;
         }
         if (r instanceof EventRoom) {
-            return act == 1 && y <= 3 ? 11.0 : 16.0;
+            // 第 1 幕少钻无收益问号房，把楼层留给小怪抓牌与精英；第 2 幕事件质量高（吸血鬼/幽灵/删牌/升级）
+            if (act == 1) return y <= 2 ? 10.0 : 11.0;
+            if (act == 2) return 19.0;
+            return 16.0;
         }
         if (r instanceof MonsterRoom) {
-            // 第1幕前3层小怪房给基础牌，价值高；后期残血少打硬怪
-            if (act == 1 && y <= 3) return 18.0;
-            return hpPct >= 50 ? 12.0 : 6.0;
+            // 第 1 幕前 3 层简单池小怪抓齐核心输出牌是高胜率根基！
+            if (act == 1 && y <= 2) return 26.0;
+            if (act == 1) return hpPct >= 55 ? 17.0 : 9.0;
+            if (act == 2) return hpPct >= 68 ? 14.0 : 7.0;
+            return hpPct >= 65 ? 15.0 : 8.0;
         }
         return 8.0;
     }
@@ -1051,6 +1224,13 @@ public final class AutoClimbStrategy {
             return true;
         }
         if (item.type == RewardItem.RewardType.RELIC) {
+            // 三色钥匙规划（蓝宝石）：若此遗物与蓝钥匙互斥，且决定优先拿蓝钥匙，则跳过此遗物让循环点蓝钥匙！
+            if (item.relicLink != null
+                    && item.relicLink.type == RewardItem.RewardType.SAPPHIRE_KEY
+                    && !item.relicLink.isDone
+                    && shouldPreferSapphireKey(item)) {
+                return false;
+            }
             return true;
         }
         if (item.type == RewardItem.RewardType.CARD) {
@@ -1063,8 +1243,31 @@ public final class AutoClimbStrategy {
             return true;
         }
         if (item.type == RewardItem.RewardType.SAPPHIRE_KEY) {
-            // 优先拿遗物而不是蓝钥匙（除非已经拿走同链接遗物）
-            return item.relicLink == null || item.relicLink.isDone;
+            return item.relicLink == null || item.relicLink.isDone || shouldPreferSapphireKey(item.relicLink);
+        }
+        return false;
+    }
+
+    private static boolean shouldPreferSapphireKey(RewardItem linkedRelicItem) {
+        if (!Settings.isFinalActAvailable || Settings.hasSapphireKey) {
+            return false;
+        }
+        int act = Math.max(1, AbstractDungeon.actNum);
+        // 第 3 幕中段宝箱是进心脏前最后保底机会，无条件优先拿蓝钥匙！
+        if (act >= 3) {
+            return true;
+        }
+        // 第 1 / 2 幕若箱子开出低价值弱遗物，提前顺手换掉蓝钥匙，把第 3 幕宝箱留给强遗物！
+        if (linkedRelicItem == null || linkedRelicItem.relic == null) {
+            return false;
+        }
+        String rid = linkedRelicItem.relic.relicId;
+        if (WEAK_CHEST_RELICS.contains(rid)) {
+            return true;
+        }
+        if ("Unceasing Top".equals(rid)
+                && (AbstractDungeon.player == null || AbstractDungeon.player.chosenClass != AbstractPlayer.PlayerClass.WATCHER)) {
+            return true;
         }
         return false;
     }
@@ -1106,14 +1309,20 @@ public final class AutoClimbStrategy {
 
         // Neow 开局祝福专项加权
         if (cls != null && cls.contains("Neow")) {
+            // 关键修复：替换初始遗物（换 Boss 遗物）绝不能被下面“随机+遗物(+35)”和通用“遗物(+30)”叠加误判为最高分！
+            // 铁甲/猎手/故障换掉燃烧之血/蛇戒/裂开核心极易摇出天鹅绒项圈/符文圆顶/破损皇冠直接崩盘！
+            if ((msg.contains("替换") && msg.contains("初始遗物")) || low.contains("replace your starter relic")) {
+                boolean isWatcher = AbstractDungeon.player != null
+                        && AbstractDungeon.player.chosenClass == AbstractPlayer.PlayerClass.WATCHER;
+                return isWatcher ? 46 : 36;
+            }
             if (msg.contains("移除") || low.contains("remove")) sc += 42;
             if (msg.contains("最大生命") || low.contains("max hp")) sc += 32;
             if (msg.contains("100") && (msg.contains("金币") || low.contains("gold"))) sc += 30;
-            if (msg.contains("普通遗物") || msg.contains("随机") && msg.contains("遗物") || low.contains("common relic")) sc += 35;
+            if (msg.contains("普通遗物") || (msg.contains("随机") && msg.contains("遗物")) || low.contains("common relic")) sc += 35;
             if (msg.contains("1点生命") || low.contains("1 hp")) sc += 28; // 涅奥的哀恸
             if (msg.contains("升级") || low.contains("upgrade")) sc += 26;
             if (msg.contains("变化") || low.contains("transform")) sc += 24;
-            if (msg.contains("替换") && msg.contains("初始遗物") || low.contains("replace your starter relic")) sc -= 12;
         }
 
         // 正面收益关键词
