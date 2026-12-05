@@ -263,6 +263,7 @@ public final class AutoClimbStrategy {
         BOSS_RELIC_TIER.put("Inserter", 80);
         BOSS_RELIC_TIER.put("Nuclear Battery", 82);
         BOSS_RELIC_TIER.put("HolyWater", 84);
+        BOSS_RELIC_TIER.put("VioletLotus", 112);
         BOSS_RELIC_TIER.put("VioletLotus", 90);
     }
 
@@ -615,6 +616,12 @@ public final class AutoClimbStrategy {
                 else sc -= 22;
             }
             if ("Snecko Eye".equals(r.relicId) && "WATCHER".equals(ch)) sc -= 25;
+            if ("WATCHER".equals(ch)) {
+                if ("VioletLotus".equals(r.relicId)) sc += 12; // 紫莲花是观者退出平静+3费无限核心，绝对第一顺位！
+                if ("Empty Cage".equals(r.relicId)) sc += 16;  // 观者精简删 2 废牌价值极高
+                if ("Pandora's Box".equals(r.relicId)) sc += 8;
+                if ("Cursed Key".equals(r.relicId)) sc -= 16;  // 观者薄牌库极怕诅咒污染循环
+            }
             if ("Snecko Eye".equals(r.relicId) && p != null && p.hasRelic("Runic Pyramid")) sc -= 80;
             if ("Runic Pyramid".equals(r.relicId) && p != null && p.hasRelic("Snecko Eye")) sc -= 80;
             if ("Sozu".equals(r.relicId) && p != null && p.hasRelic("White Beast Statue")) sc -= 25;

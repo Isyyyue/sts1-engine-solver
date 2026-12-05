@@ -471,11 +471,16 @@ public final class AutoClimbController {
             return;
         }
         MapRoomNode curr = AbstractDungeon.getCurrMapNode();
-        // 注意：原版 AbstractDungeon.nextRoomTransition() 不会把 nextRoom 清回 null，
-        // 且原版 legacy 字段 waitingOnFadeOut 一旦置 true 后整幕永不复位，绝不可检查 waitingOnFadeOut！
-        // 正确判断“正在切房中”只看 isFadingOut 或 (nextRoom != null && nextRoom != curr)。
-        if (AbstractDungeon.isFadingOut
-                || (AbstractDungeon.nextRoom != null && AbstractDungeon.nextRoom != curr)) {
+        // 注意：跨幕后 curr 会变成新幕的 EmptyRoom(0,-1) 且 firstRoomChosen=false，但 nextRoom 仍残留上一幕 Boss 宝箱 (-1,15)！
+        // 因此只有当本幕已选过第 1 层且 nextRoom 是本幕有效坐标(x>=0 && y>=0)且不等于 curr 时，才说明正在切房中。
+        if (AbstractDungeon.isFadingOut) {
+            return;
+        }
+        if (AbstractDungeon.firstRoomChosen
+                && AbstractDungeon.nextRoom != null
+                && AbstractDungeon.nextRoom != curr
+                && AbstractDungeon.nextRoom.x >= 0
+                && AbstractDungeon.nextRoom.y >= 0) {
             return; // 切房过渡已触发，禁止重复选节点！
         }
         if (AbstractDungeon.getCurrRoom() != null
