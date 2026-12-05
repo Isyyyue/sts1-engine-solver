@@ -1882,7 +1882,7 @@ public final class Solver {
         choice.handSize = Solver.handSizeNow();
         choice.incomingDmg = Solver.incomingDamageNow();
         choice.powers = Solver.powersNow();
-        choice.tacticalBonus = Solver.tacticalScoreNow(choice.incomingDmg);
+        choice.tacticalBonus = Solver.tacticalScoreNow(choice.incomingDmg, choice.encounterArchetype);
         choice.retainBlock = Solver.hasBlockRetentionNow();
         choice.alive = Solver.aliveCount();
         // B64: the engine's own death flag, not the HP number -- a corpse can be healed back above
@@ -2977,6 +2977,12 @@ public final class Solver {
     public static final int STYLE_AGGRO = 1;
     public static final int STYLE_TEMPO_SURVIVAL = 2;
 
+    // 从 30 条跨角色实测专攻参数提炼的实机自适应怪物原型分档（仅在未指定外部 tune* 覆写时生效）
+    private static final int ARCH_DEFAULT = 0;
+    private static final int ARCH_BLITZ = 1; // 强攻抢杀组：奴隶贩子三人组/觉醒者/拜蛇术士/盾矛/双圆球行者
+    private static final int ARCH_WALL = 2;  // 高危破防壁垒组：扎人的书/第一勇士/地精首领/天罚/八体甜圈/史莱姆老大/六火亡魂/三哨卫
+    private static final int ARCH_TEMPO = 3; // 中速长线节奏组：腐化之心/蛇花/乐加维林/收藏家
+
     private static volatile int searchStyle = STYLE_BALANCED;
     // 可由离线多角色自动调参基准（Layer A）覆写的启发式参数（默认 -1 表示采用内建风格档位）
     private static volatile int tuneBossRace = -1;
@@ -3028,7 +3034,7 @@ public final class Solver {
         int usefulBlock = Math.min(c.block, c.incomingDmg);
         int excessBlock = Math.max(0, c.block - c.incomingDmg);
         int unblocked = Math.max(0, c.incomingDmg - c.block);
-        int blockTerm = usefulBlock * 80 + (c.retainBlock ? excessBlock * 45 : 0);
+        int blockTerm = usefulBlock * 80 + (c.retainBlock ? excessBlock * 75 : 0);
 
         int t0, t1, t2, eW, raceW, killW;
         int tacBonus = c.tacticalBonus;
@@ -3048,6 +3054,39 @@ public final class Solver {
         } else {
             // 稳健保血核：降低留费分(260->120)避免满费直接过回合，提高压血分(35->65)与真实减员分(killW > focusFireMaxJump)
             t0 = 1100; t1 = 500; t2 = 240; eW = 120; raceW = 65; killW = 3600;
+        }
+        // 实机自适应怪物原型微调：按当前房间敌人原型自动切换到 30 条实测规律对应的档位（不覆盖 8765 显式 tune* 覆写）
+        int arch = c.encounterArchetype;
+        if (arch == ARCH_BLITZ) {
+            if (style == STYLE_AGGRO) {
+                raceW = 300; t0 = 600; eW = 80;
+            } else if (style == STYLE_TEMPO_SURVIVAL) {
+                raceW = 240; t0 = 720; eW = 95;
+            } else {
+                raceW = 220; t0 = 780; eW = 95;
+            }
+            t1 = (t0 * 45) / 100;
+            t2 = (t0 * 22) / 100;
+        } else if (arch == ARCH_WALL) {
+            if (style == STYLE_AGGRO) {
+                raceW = 155; t0 = 900; eW = 105;
+            } else if (style == STYLE_TEMPO_SURVIVAL) {
+                raceW = 115; t0 = 1300; eW = 145;
+            } else {
+                raceW = 100; t0 = 1350; eW = 155;
+            }
+            t1 = (t0 * 45) / 100;
+            t2 = (t0 * 22) / 100;
+        } else if (arch == ARCH_TEMPO) {
+            if (style == STYLE_AGGRO) {
+                raceW = 215; t0 = 700; eW = 75;
+            } else if (style == STYLE_TEMPO_SURVIVAL) {
+                raceW = 165; t0 = 950; eW = 85;
+            } else {
+                raceW = 150; t0 = 980; eW = 95;
+            }
+            t1 = (t0 * 45) / 100;
+            t2 = (t0 * 22) / 100;
         }
         if (tuneBossRace >= 0) raceW = tuneBossRace;
         if (tuneEnergyW >= 0) eW = tuneEnergyW;
@@ -3089,6 +3128,10 @@ public final class Solver {
         boolean lifeLink = false;
         boolean painfulStabs = false;
         int slow = 0;
+        boolean hasBlitz = false;
+        boolean hasWall = false;
+        boolean hasTempo = false;
+        int orbWalkers = 0;
         try {
             if (AbstractDungeon.getCurrRoom() != null && AbstractDungeon.getCurrRoom().monsters != null) {
                 ArrayList<AbstractMonster> list = AbstractDungeon.getCurrRoom().monsters.monsters;
@@ -3096,6 +3139,25 @@ public final class Solver {
                     AbstractMonster m = list.get(i);
                     if (m == null) {
                         continue;
+                    }
+                    String mid = m.id;
+                    if (mid != null) {
+                        if ("SlaverBoss".equals(mid) || "AwakenedOne".equals(mid)
+                                || "Reptomancer".equals(mid) || "SpireShield".equals(mid)
+                                || "SpireSpear".equals(mid)) {
+                            hasBlitz = true;
+                        } else if ("Orb Walker".equals(mid)) {
+                            orbWalkers++;
+                        } else if ("BookOfStabbing".equals(mid) || "Champ".equals(mid)
+                                || "GremlinLeader".equals(mid) || "Nemesis".equals(mid)
+                                || "Donu".equals(mid) || "Deca".equals(mid)
+                                || "SlimeBoss".equals(mid) || "Hexaghost".equals(mid)
+                                || "Sentry".equals(mid)) {
+                            hasWall = true;
+                        } else if ("CorruptHeart".equals(mid) || "SnakePlant".equals(mid)
+                                || "Lagavulin".equals(mid) || "TheCollector".equals(mid)) {
+                            hasTempo = true;
+                        }
                     }
                     if (!lifeLink && (m.hasPower("Life Link") || m.hasPower("Regrow"))) {
                         lifeLink = true;
@@ -3125,6 +3187,8 @@ public final class Solver {
         choice.hasLifeLink = lifeLink;
         choice.hasPainfulStabs = painfulStabs;
         choice.slowStacks = slow;
+        choice.encounterArchetype = (hasBlitz || orbWalkers >= 2) ? ARCH_BLITZ
+                : (hasWall ? ARCH_WALL : (hasTempo ? ARCH_TEMPO : ARCH_DEFAULT));
     }
 
     private static int rankOf(int n, int n2, int n3, int n4) {
@@ -3210,10 +3274,21 @@ public final class Solver {
     }
 
     /** 战术 Buff/Debuff 评分（仅区分真实正面 Buff、玩家负面 Debuff 与敌人易伤/虚弱/中毒）。 */
-    private static int tacticalScoreNow(int incomingDmg) {
+    private static int tacticalScoreNow(int incomingDmg, int encounterArchetype) {
         int pts = 0;
         try {
             AbstractPlayer p = AbstractDungeon.player;
+            int totalMonsterHp = 0;
+            if (AbstractDungeon.getCurrRoom() != null && AbstractDungeon.getCurrRoom().monsters != null) {
+                ArrayList<AbstractMonster> mlist = AbstractDungeon.getCurrRoom().monsters.monsters;
+                for (int i = 0; i < mlist.size(); i++) {
+                    AbstractMonster m = mlist.get(i);
+                    if (m != null && !m.isDeadOrEscaped() && !m.halfDead && m.currentHealth > 0) {
+                        totalMonsterHp += m.currentHealth;
+                    }
+                }
+            }
+            int eNowEarly = energyNow();
             int focusAmt = 0;
             if (p != null && p.powers != null) {
                 for (int i = 0; i < p.powers.size(); i++) {
@@ -3239,31 +3314,81 @@ public final class Solver {
                         }
                     } else if ("Artifact".equals(id)) {
                         // 人工制品高权重：让核心电涌/万能药排在偏差认知/活动肌肉/幽魂形态之前，挡掉掉集中/掉力量负面效果！
-                        pts += Math.max(0, Math.min(5, amt)) * 650;
+                        pts += Math.max(0, Math.min(5, amt)) * 720;
                     } else if ("Bias".equals(id)) {
-                        // 偏差认知未挡掉的每回合 -1 集中 Debuff：重罚以引导先打核心电涌再打偏差认知
-                        pts -= Math.max(1, Math.min(5, amt)) * 800;
+                        // 偏差认知未挡掉的每回合 -1 集中 Debuff：高血 Boss 战重罚，引导先开核心电涌或留到中后期斩杀
+                        int biasPen = totalMonsterHp > 220 ? 1050 : 800;
+                        pts -= Math.max(1, Math.min(5, amt)) * biasPen;
                     } else if ("IntangiblePlayer".equals(id)) {
-                        pts += Math.max(1, Math.min(4, amt)) * 950;
+                        // 无实体：真正挡高伤或收官阶段给高分，避免对面 0 伤上 Buff 时首回合白烧幽魂形态！
+                        int intangW = (incomingDmg >= 14 || totalMonsterHp <= 130) ? 1100 : 460;
+                        pts += Math.max(1, Math.min(4, amt)) * intangW;
+                    } else if ("Wraith Form v2".equals(id)) {
+                        // 真实 POWER_ID="Wraith Form v2" 是每回合 -1 敏捷负面效果（无实体已由 IntangiblePlayer 单独计分）！
+                        pts -= Math.max(1, Math.min(3, amt)) * 260;
                     } else if ("Buffer".equals(id)) {
-                        pts += Math.max(1, Math.min(5, amt)) * 650;
+                        pts += Math.max(1, Math.min(5, amt)) * 680;
+                    } else if ("Repair".equals(id)) {
+                        // 故障机器人「自我修复」：战后回血核心续航，非满血时高权计分确保波束稳开
+                        int repairW = (p.currentHealth < p.maxHealth) ? 135 : 40;
+                        pts += Math.max(0, Math.min(20, amt)) * repairW;
+                    } else if ("Retain Cards".equals(id)) {
+                        // 猎手「计划妥当」(真实 POWER_ID="Retain Cards")：留关键催化/幽魂/尖叫/格挡
+                        pts += 680 + Math.max(0, Math.min(3, amt - 1)) * 200;
+                    } else if ("Double Damage".equals(id)) {
+                        // 猎手「幻影杀手」下回合双倍伤害已就绪
+                        pts += 650;
+                    } else if ("Blur".equals(id) || "Equilibrium".equals(id)) {
+                        pts += 420;
+                    } else if ("Energized".equals(id) || "EnergizedBlue".equals(id)) {
+                        pts += Math.max(1, Math.min(4, amt)) * 220;
+                    } else if ("Next Turn Block".equals(id)) {
+                        pts += Math.max(0, Math.min(25, amt)) * 32;
+                    } else if ("Draw Card".equals(id)) {
+                        pts += Math.max(1, Math.min(4, amt)) * 200;
+                    } else if ("Tools Of The Trade".equals(id)) {
+                        pts += 520;
+                    } else if ("Infinite Blades".equals(id)) {
+                        pts += 420;
+                    } else if ("StaticDischarge".equals(id)) {
+                        pts += 360 + Math.max(0, Math.min(4, amt - 1)) * 140;
+                    } else if ("Burst".equals(id) || "Double Tap".equals(id) || "Amplify".equals(id)) {
+                        if (eNowEarly > 0) {
+                            pts += Math.max(1, Math.min(3, amt)) * 380;
+                        }
                     } else if ("Accuracy".equals(id)) {
                         // 猎手精准（小刀核心爆发）：避免能力药水 3 选 1 被幽魂形态无脑碾压
                         pts += 350 + Math.max(0, Math.min(24, amt)) * 180;
                     } else if ("Envenom".equals(id) || "Phantasmal".equals(id) || "Thousand Cuts".equals(id)
                             || "Juggernaut".equals(id) || "Combust".equals(id) || "Rupture".equals(id)
                             || "Fire Breathing".equals(id) || "Brutality".equals(id) || "Devotion".equals(id)
-                            || "Establishment".equals(id) || "Foresight".equals(id) || "MasterReality".equals(id)
-                            || "LikeWater".equals(id) || "BattleHymn".equals(id) || "OmegaPower".equals(id)) {
+                            || "Establishment".equals(id) || "Foresight".equals(id) || "WireheadingPower".equals(id)
+                            || "MasterReality".equals(id) || "LikeWater".equals(id) || "LikeWaterPower".equals(id)
+                            || "BattleHymn".equals(id) || "OmegaPower".equals(id)) {
                         pts += 550 + Math.max(0, Math.min(10, amt - 1)) * 140;
+                    } else if ("Adaptation".equals(id) || "Rushdown".equals(id)) {
+                        // 观者第一神卡「猛虎下山」(真实 POWER_ID="Adaptation")：必须首回合优先打出，驱动红蓝姿态循环！
+                        pts += 1250 + Math.max(0, Math.min(6, amt - 1)) * 400;
+                    } else if ("Controlled".equals(id) || "MentalFortress".equals(id)) {
+                        // 观者核心格挡引擎「心灵堡垒」(真实 POWER_ID="Controlled")：切换姿态白嫖海量护甲，首回合必开！
+                        pts += 1150 + Math.max(0, Math.min(12, amt - 1)) * 260;
+                    } else if ("Mantra".equals(id)) {
+                        pts += Math.max(0, Math.min(9, amt)) * 80;
                     } else if ("Metallicize".equals(id) || "Plated Armor".equals(id)) {
                         pts += Math.max(0, Math.min(25, amt)) * 220;
                     } else if ("Regeneration".equals(id)) {
                         pts += Math.max(0, Math.min(15, amt)) * 350;
-                    } else if ("Demon Form".equals(id) || "Corruption".equals(id) || "Barricade".equals(id)
-                            || "Echo Form".equals(id) || "Wraith Form v2".equals(id) || "Feel No Pain".equals(id)
+                    } else if ("Corruption".equals(id)) {
+                        // 铁甲战士「腐化」长线保护：高血 Boss/心脏前 4 回合无壁垒/枯木树枝时严禁首回合盲目开腐化烧光全部防御技能！
+                        boolean safeCorr = totalMonsterHp <= 240
+                                || GameActionManager.turn >= 5
+                                || p.hasPower("Barricade")
+                                || p.hasRelic("Dead Branch");
+                        pts += safeCorr ? 950 : 120;
+                    } else if ("Demon Form".equals(id) || "Barricade".equals(id)
+                            || "Echo Form".equals(id) || "Feel No Pain".equals(id)
                             || "Dark Embrace".equals(id) || "After Image".equals(id) || "Noxious Fumes".equals(id)
-                            || "Evolve".equals(id) || "Rushdown".equals(id) || "MentalFortress".equals(id)
+                            || "Evolve".equals(id)
                             || "Creative AI".equals(id) || "Loop".equals(id) || "Heatsink".equals(id)
                             || "Storm".equals(id) || "Electro".equals(id)) {
                         pts += 850 + Math.max(0, Math.min(10, amt - 1)) * 240;
@@ -3278,6 +3403,8 @@ public final class Solver {
                     } else if ("Flex".equals(id) || "LoseStrength".equals(id)) {
                         // 临时力量回合结束会扣回，抵消部分力量估值防止盲目白打活动肌肉
                         pts -= Math.max(0, Math.min(15, amt)) * 120;
+                    } else if ("DexLoss".equals(id)) {
+                        pts -= Math.max(0, Math.min(15, amt)) * 110;
                     } else if (pw.type == com.megacrit.cardcrawl.powers.AbstractPower.PowerType.BUFF) {
                         pts += 110;
                     } else if (pw.type == com.megacrit.cardcrawl.powers.AbstractPower.PowerType.DEBUFF) {
@@ -3300,8 +3427,8 @@ public final class Solver {
                         pts += 260;
                     } else if ("Dark".equals(o.ID)) {
                         offenseOrbs++;
-                        // 暗影球真实充能估值：鼓励蓄力黑球 + 双重释放/多重点火一发秒杀巨型头颅/觉醒者/心脏！
-                        pts += orbBonus + Math.min(120, Math.max(0, o.evokeAmount)) * 20;
+                        // 暗影球真实充能估值：鼓励蓄力黑球 + 循环/双重释放/多重释放一发秒杀巨型头颅/觉醒者/心脏！
+                        pts += orbBonus + Math.min(180, Math.max(0, o.evokeAmount)) * 24;
                     } else if ("Frost".equals(o.ID)) {
                         frostCount++;
                         pts += (frostCount <= 3) ? orbBonus : (orbBonus / 3);
@@ -3310,20 +3437,31 @@ public final class Solver {
                         pts += orbBonus;
                     }
                 }
-                if (frostCount >= 1 && offenseOrbs >= 1) {
-                    pts += 280;
+                if (frostCount >= 2 && offenseOrbs >= 2) {
+                    pts += 520;
+                } else if (frostCount >= 1 && offenseOrbs >= 1) {
+                    pts += 320;
                 }
             }
-            // 观者姿态战术估值（神格 > 愤怒起手/平静存费；回合结束留愤怒挨打不加分）
+            // 观者姿态战术估值（神格 > 暴怒有费输出/无伤蓄势 > 平静存2费安全过回合；回合末无费且裸挨暴怒双倍伤重罚！）
             if (p != null && p.stance != null && p.stance.ID != null) {
                 String stId = p.stance.ID;
+                int eNow = energyNow();
                 if ("Divinity".equals(stId)) {
-                    pts += 900;
+                    pts += 1050;
                 } else if ("Calm".equals(stId)) {
-                    pts += 300;
+                    pts += (eNow == 0) ? 520 : 380;
                 } else if ("Wrath".equals(stId)) {
-                    if (incomingDmg == 0 || energyNow() > 0) {
-                        pts += 320;
+                    if (eNow > 0) {
+                        pts += 420;
+                    } else if (incomingDmg == 0) {
+                        pts += 360;
+                    } else {
+                        int blk = p.currentBlock;
+                        int exposed = Math.max(0, incomingDmg - blk);
+                        if (exposed > 0) {
+                            pts -= Math.min(40, exposed) * 140;
+                        }
                     }
                 }
             }
@@ -3340,8 +3478,12 @@ public final class Solver {
             }
             if (AbstractDungeon.getCurrRoom() != null && AbstractDungeon.getCurrRoom().monsters != null) {
                 ArrayList<AbstractMonster> list = AbstractDungeon.getCurrRoom().monsters.monsters;
-                int enemyStrW = tuneEnemyStrW >= 0 ? tuneEnemyStrW : 380;
-                int angerStrW = tuneAngerStrW >= 0 ? tuneAngerStrW : 650;
+                int defaultEnemyStrW = encounterArchetype == ARCH_BLITZ ? 500
+                        : ((encounterArchetype == ARCH_WALL || encounterArchetype == ARCH_TEMPO) ? 420 : 380);
+                int defaultAngerStrW = encounterArchetype == ARCH_BLITZ ? 950
+                        : ((encounterArchetype == ARCH_WALL || encounterArchetype == ARCH_TEMPO) ? 750 : 650);
+                int enemyStrW = tuneEnemyStrW >= 0 ? tuneEnemyStrW : defaultEnemyStrW;
+                int angerStrW = tuneAngerStrW >= 0 ? tuneAngerStrW : defaultAngerStrW;
                 for (int i = 0; i < list.size(); i++) {
                     AbstractMonster m = list.get(i);
                     if (m == null || m.isDeadOrEscaped() || m.powers == null) {
@@ -3350,6 +3492,13 @@ public final class Solver {
                     boolean attacking = m.getIntentBaseDmg() >= 0;
                     boolean hasAnger = m.hasPower("Anger");
                     boolean hasCuriosity = m.hasPower("Curiosity");
+                    boolean isMultiOrBoss = m.type == AbstractMonster.EnemyType.BOSS
+                            || m.hasPower("Painful Stabs") || m.hasPower("BeatOfDeath");
+                    int shackledAmt = 0;
+                    com.megacrit.cardcrawl.powers.AbstractPower shPw = m.getPower("Shackled");
+                    if (shPw != null && shPw.amount > 0) {
+                        shackledAmt = shPw.amount;
+                    }
                     for (int k = 0; k < m.powers.size(); k++) {
                         com.megacrit.cardcrawl.powers.AbstractPower pw = m.powers.get(k);
                         if (pw == null || pw.ID == null) {
@@ -3358,13 +3507,19 @@ public final class Solver {
                         String id = pw.ID;
                         int amt = pw.amount;
                         if ("Vulnerable".equals(id)) {
-                            pts += 260 + Math.min(4, Math.max(0, amt - 1)) * 60;
+                            pts += 320 + Math.min(6, Math.max(0, amt - 1)) * 70;
                         } else if ("Weakened".equals(id)) {
                             pts += attacking ? 260 : 90;
                         } else if ("Poison".equals(id)) {
                             // 提高中毒上限(40->250)：让催化剂+ 把 30 毒翻倍到 90~250 毒在窄波束中拿到完整斩杀加分！
                             pts += Math.max(0, Math.min(250, amt)) * 120;
-                        } else if ("Lockon".equals(id) || "BlockReturnPower".equals(id)
+                            if (amt >= m.currentHealth && m.currentHealth > 0) {
+                                pts += 1200;
+                            }
+                        } else if ("BlockReturnPower".equals(id)) {
+                            // 观者核心 Boss/心脏格挡引擎「以手代口」(Talk to the Hand)：按层数高权重计分，确保首轮必挂 Boss！
+                            pts += 600 + Math.max(0, Math.min(15, amt)) * 180;
+                        } else if ("Lockon".equals(id)
                                 || "PathToVictoryPower".equals(id) || "CorpseExplosionPower".equals(id)) {
                             pts += 240;
                         } else if ("Strength".equals(id) && amt > 0) {
@@ -3374,7 +3529,19 @@ public final class Solver {
                             int strPenaltyW = hasCuriosity ? Math.max(1400, angerStrW * 2)
                                     : (hasAnger ? angerStrW : enemyStrW);
                             pts -= Math.min(30, amt) * strPenaltyW;
-                        } else if ("Ritual".equals(id) && amt > 0) {
+                        } else if ("Strength".equals(id) && amt < 0) {
+                            // 关键修复：永久降攻（缴械 Disarm / 萎靡 Malaise）与临时降攻（刺耳尖叫 Piercing Wail）估值！
+                            int neg = -amt;
+                            int permNeg = Math.max(0, neg - shackledAmt);
+                            int tempNeg = Math.min(neg, shackledAmt);
+                            if (permNeg > 0) {
+                                int perW = isMultiOrBoss ? 560 : 380;
+                                pts += Math.min(12, permNeg) * perW;
+                            }
+                            if (tempNeg > 0 && attacking) {
+                                pts += Math.min(10, tempNeg) * 70;
+                            }
+                        } else if (("Ritual".equals(id) || "Generic Strength Up Power".equals(id)) && amt > 0) {
                             pts -= Math.min(15, amt) * 420;
                         } else if (("Metallicize".equals(id) || "Plated Armor".equals(id)) && amt > 0) {
                             pts -= Math.min(20, amt) * 80;
@@ -4280,6 +4447,7 @@ public final class Solver {
         boolean hasLifeLink;
         boolean hasPainfulStabs;
         int slowStacks;
+        int encounterArchetype;
         /** P2-35: the player's own max HP and gold inside this node (growth is measured on them). */
         int maxHealth;
         int gold;
@@ -5831,17 +5999,19 @@ public final class Solver {
                     // of extra loot wins -- and the panel's net number legitimately goes up with it.
                     // That is intended: user m21969 (2026-11-10) rejected ranking wins by net HP, and
                     // the net number stays free of the loot term (m21803) so it never reads as "free".
-                    if (forcedOk && (!this.best.win || n3 > this.best.score)) {
-                        this.best = node3;
-                    }
-                    this.reason = "win";
-                    if (this.bestWinLayer < 0) {
-                        this.bestWinLayer = this.layer + 1;
-                    }
-                    // m00448: "proven optimal" is a claim about the BEST line; a win that skipped a
-                    // forced potion is not the best line, so it must not stop the search early.
-                    if (forcedOk && n == 0 && n2 == 0) {
-                        this.provenOptimal = true;
+                    if (forcedOk) {
+                        if (!this.best.win || n3 > this.best.score) {
+                            this.best = node3;
+                        }
+                        this.reason = "win";
+                        if (this.bestWinLayer < 0) {
+                            this.bestWinLayer = this.layer + 1;
+                        }
+                        // m00448: "proven optimal" is a claim about the BEST line; a win that skipped a
+                        // forced potion is not the best line, so it must not stop the search early.
+                        if (n == 0 && n2 == 0) {
+                            this.provenOptimal = true;
+                        }
                     }
                 }
                 // B230 (user m01999): keep the best line per exact potion count as well, so a tier can
@@ -6220,15 +6390,20 @@ public final class Solver {
             int n = Math.max(0, node.hpLoss);
             if (allowDeepest && !node.win && !"win".equals(this.reason) && this.deepestPath != null
                     && this.deepestPath.size() > node.path.size()) {
-                List<Step> list2;
-                int n3 = Math.max(0, this.startHp - this.deepest.hp);
-                // B43: same rule as the blocking path -- a losing search reports its longest line.
-                List<Step> list3 = list2 = Solver.replay(this.root, this.deepestPath);
+                List<Step> list2 = Solver.replay(this.root, this.deepestPath);
                 if (list2 != null && list2.size() == this.deepestPath.size()) {
                     list = this.deepestPath;
-                    n = n3;
+                    n = Math.max(0, this.startHp - this.deepest.hp);
+                    bl = true;
+                } else if (list2 != null && list2.size() > node.path.size()) {
+                    // 关键修复：若 deepestPath 仅在末尾某步重放漂移，绝不整条丢弃退回 0 步空计划导致满血 UNSOLVED，
+                    // 而是保留已通过真引擎重放校验的最长有效前缀！
+                    list = new ArrayList<Action>(this.deepestPath.subList(0, list2.size()));
+                    int endHp = list2.get(list2.size() - 1).hp;
+                    n = Math.max(0, this.startHp - endHp);
                     bl = true;
                 } else {
+                    int n3 = Math.max(0, this.startHp - this.deepest.hp);
                     Log.info("route: the deepest line was not usable (steps=" + this.deepestPath.size()
                             + " hpLoss=" + n3 + " bestSteps=" + node.path.size()
                             + " replayed=" + (list2 == null ? -1 : list2.size()) + ")");

@@ -350,6 +350,10 @@ public final class WorkerRunner {
         } catch (Throwable ignored) {
         }
         try {
+            Limits.setWorkerPotionDirectives(spec.slotDirectives);
+        } catch (Throwable ignored) {
+        }
+        try {
             Solver.setSearchStyle(spec.style);
         } catch (Throwable ignored) {
         }
@@ -369,7 +373,7 @@ public final class WorkerRunner {
                 sum += last.monsterHp[i];
             }
         }
-        return sum;
+        return (!r.win && sum == 0) ? 99999 : sum;
     }
 
     private static List<WorkerExchange.ActionDTO> toDtos(List<Solver.Step> steps) {

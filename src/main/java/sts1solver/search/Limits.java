@@ -337,6 +337,14 @@ public final class Limits {
         }
     }
 
+    /** 隔离 Worker 内存级药水指令覆写（非 null 时严格按 TaskSpec.slotDirectives 生效，绝不偷偷读取磁盘旧 settings.txt）。 */
+    private static volatile String[] workerSlotDirectives;
+
+    /** 供隔离 Worker 设置内存级药水策略（不写磁盘）。 */
+    public static void setWorkerPotionDirectives(String[] directives) {
+        workerSlotDirectives = directives == null ? new String[0] : directives.clone();
+    }
+
     /**
      * m00448 (user m00448 #2): the per-slot directive, raw ({@code <potionId>:<MODE>}), "" when unset.
      *
@@ -344,6 +352,13 @@ public final class Limits {
      * already live in this class; the semantics of the value stay in PotionPolicy.
      */
     public static String potionDirective(int slot) {
+        String[] ov = workerSlotDirectives;
+        if (ov != null) {
+            if (slot >= 0 && slot < ov.length && ov[slot] != null) {
+                return ov[slot];
+            }
+            return "";
+        }
         return read("potions.directive." + slot, "");
     }
 

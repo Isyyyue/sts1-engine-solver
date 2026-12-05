@@ -38,7 +38,10 @@ import sts1solver.util.Log;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Gen-3 v2.0 游戏内全自动爬塔状态机（默认关闭，随时可一键开关）。
@@ -62,6 +65,11 @@ public final class AutoClimbController {
     private static volatile String statusText = "";
     private static long nextActionAtMs = 0L;
     private static int leftShopFloor = -999;
+    private static int lastMapPickFloor = -999;
+    private static long lastMapPickAtMs = 0L;
+    private static int skippedRewardsFloor = -999;
+    private static final Set<RewardItem> skippedCardRewards =
+            Collections.newSetFromMap(new IdentityHashMap<RewardItem, Boolean>());
     private static String lastStateSig = "";
     private static long stateSinceMs = 0L;
     private static boolean recoverTried = false;
@@ -92,10 +100,15 @@ public final class AutoClimbController {
         recoverTried = false;
         if (on) {
             leftShopFloor = -999;
+            lastMapPickFloor = -999;
+            lastMapPickAtMs = 0L;
+            skippedRewardsFloor = -999;
+            skippedCardRewards.clear();
             ModernPanel.ensureSolverOnForAutoClimb();
             statusText = "全自动爬塔已开启（随时可点按钮关闭）";
             Log.info("auto-climb: ON (" + reason + ")");
         } else {
+            skippedCardRewards.clear();
             statusText = "";
             Log.info("auto-climb: OFF (" + reason + ")");
         }
@@ -119,6 +132,13 @@ public final class AutoClimbController {
             }
             if (AbstractDungeon.isFadingIn || AbstractDungeon.isFadingOut) {
                 return;
+            }
+            if (AbstractDungeon.floorNum != skippedRewardsFloor) {
+                skippedRewardsFloor = AbstractDungeon.floorNum;
+                skippedCardRewards.clear();
+            }
+            if (hasPendingObtainEffect()) {
+                return; // 等待抓牌/遗物入包特效完全落地，严禁切房清空 effectsQueue 导致抓牌丢失！
             }
             AbstractDungeon.CurrentScreen screen = AbstractDungeon.screen;
             if (screen == AbstractDungeon.CurrentScreen.DEATH
@@ -195,7 +215,9 @@ public final class AutoClimbController {
                 delay(350L);
             }
         } catch (Throwable t) {
-            Log.warn("auto-climb tick error: " + t);
+            StackTraceElement[] st = t.getStackTrace();
+            String at = (st != null && st.length > 0) ? (" @" + st[0].getClassName() + "." + st[0].getMethodName() + ":" + st[0].getLineNumber()) : "";
+            Log.warn("auto-climb tick error: " + t + at);
             delay(800L);
         }
     }
@@ -227,38 +249,65 @@ public final class AutoClimbController {
     private static void handleCardReward() {
         CardRewardScreen crs = AbstractDungeon.cardRewardScreen;
         if (crs == null) return;
+        if (crs.rewardGroup == null || crs.rewardGroup.isEmpty()) {
+            AbstractDungeon.closeCurrentScreen();
+            delay(400L);
+            return;
+        }
         boolean skippable = readBool(crs, "skippable", true);
+        boolean isCodex = readBool(crs, "codex", false);
+        boolean isDiscovery = readBool(crs, "discovery", false);
+        boolean isChooseOne = readBool(crs, "chooseOne", false);
         SingingBowlButton bowlBtn = (SingingBowlButton) readObj(crs, "bowlButton");
         SkipCardButton skipBtn = (SkipCardButton) readObj(crs, "skipButton");
-        boolean hasBowl = bowlBtn != null && !bowlBtn.isHidden();
+        RewardItem rItem = (RewardItem) readObj(crs, "rItem");
+        boolean hasBowl = bowlBtn != null && !bowlBtn.isHidden() && !isCodex && !isDiscovery && !isChooseOne;
 
-        AutoClimbStrategy.CardDecision dec = AutoClimbStrategy.pickCardReward(crs.rewardGroup, skippable, hasBowl);
+        AutoClimbStrategy.CardDecision dec = AutoClimbStrategy.pickCardReward(
+                crs.rewardGroup, skippable && !isChooseOne, hasBowl);
         setStatus(dec.reason);
         Log.info("auto-climb [F" + AbstractDungeon.floorNum + "]: " + dec.reason);
 
         if (dec.card != null) {
-            // 直接走 CardRewardScreen 原生三步（记录统计 + 获得特效 + 移除战利品条目 + 关窗），完全不依赖鼠标悬停！
-            if (invoke(crs, "acquireCard", new Class<?>[]{AbstractCard.class}, new Object[]{dec.card})) {
+            // 严格对齐 CardRewardScreen.cardSelectUpdate() 原生四分支（codex / discovery / chooseOne / 常规抓牌）
+            if (skipBtn != null) invoke(skipBtn, "hide", new Class<?>[0], new Object[0]);
+            if (bowlBtn != null) invoke(bowlBtn, "hide", new Class<?>[0], new Object[0]);
+            if (isCodex) {
+                setField(crs, "codexCard", dec.card);
+                invoke(crs, "takeReward", new Class<?>[0], new Object[0]);
+                AbstractDungeon.closeCurrentScreen();
+            } else if (isDiscovery) {
+                setField(crs, "discoveryCard", dec.card);
+                invoke(crs, "takeReward", new Class<?>[0], new Object[0]);
+                AbstractDungeon.closeCurrentScreen();
+            } else if (isChooseOne) {
+                dec.card.onChoseThisOption();
+                invoke(crs, "takeReward", new Class<?>[0], new Object[0]);
+                AbstractDungeon.closeCurrentScreen();
+            } else if (invoke(crs, "acquireCard", new Class<?>[]{AbstractCard.class}, new Object[]{dec.card})) {
                 invoke(crs, "takeReward", new Class<?>[0], new Object[0]);
                 AbstractDungeon.closeCurrentScreen();
             } else if (dec.card.hb != null) {
+                dec.card.hb.hovered = true;
                 dec.card.hb.clicked = true;
             }
-            delay(500L);
+            delay(650L); // 留足 FastCardObtainEffect (0.25s) 落地入牌组时间
             return;
         }
         if (dec.useSingingBowl && bowlBtn != null) {
             bowlBtn.onClick();
-            delay(500L);
+            delay(550L);
             return;
         }
-        if (skipBtn != null && !readBool(skipBtn, "isHidden", false) && skipBtn.hb != null) {
-            skipBtn.hb.clicked = true;
-        } else {
-            crs.skippedCards();
-            AbstractDungeon.closeCurrentScreen();
+        // 关键修复：跳过选牌时登记 rItem 到 skippedCardRewards，彻底根除「关闭回战利品→又重新点开同一选牌→无限循环跳过」死循环！
+        if (rItem != null) {
+            skippedCardRewards.add(rItem);
         }
-        delay(450L);
+        if (skipBtn != null) invoke(skipBtn, "hide", new Class<?>[0], new Object[0]);
+        if (bowlBtn != null) invoke(bowlBtn, "hide", new Class<?>[0], new Object[0]);
+        crs.skippedCards();
+        AbstractDungeon.closeCurrentScreen();
+        delay(480L);
     }
 
     // ==================== 2. Boss 遗物三选一 ====================
@@ -386,6 +435,9 @@ public final class AutoClimbController {
         if (crs.rewards != null) {
             for (int i = 0; i < crs.rewards.size(); i++) {
                 RewardItem item = crs.rewards.get(i);
+                if (item == null || skippedCardRewards.contains(item)) {
+                    continue; // 已主动跳过的选牌战利品不再重复点开！
+                }
                 if (AutoClimbStrategy.shouldTakeReward(item)) {
                     setStatus("拾取战利品：" + (item.text != null ? item.text : String.valueOf(item.type)));
                     if (item.hb != null) {
@@ -411,34 +463,49 @@ public final class AutoClimbController {
         if (AbstractDungeon.dungeonMapScreen == null || AbstractDungeon.dungeonMapScreen.map == null) {
             return;
         }
-        if (AbstractDungeon.dungeonMapScreen.clicked) {
-            return; // 已在切房动画中
-        }
         MapRoomNode curr = AbstractDungeon.getCurrMapNode();
+        // 注意：原版 AbstractDungeon.nextRoomTransition() 会把 currMapNode=nextRoom，但从不把 nextRoom 清回 null！
+        // 因此判断“正在切房中”必须检查 isFadingOut/waitingOnFadeOut 或 (nextRoom != null && nextRoom != curr)！
+        if (AbstractDungeon.isFadingOut || AbstractDungeon.waitingOnFadeOut
+                || (AbstractDungeon.nextRoom != null && AbstractDungeon.nextRoom != curr)) {
+            return; // 切房过渡已触发，禁止重复选节点！
+        }
+        if (AbstractDungeon.getCurrRoom() != null
+                && AbstractDungeon.getCurrRoom().phase != AbstractRoom.RoomPhase.COMPLETE) {
+            return; // 当前房间尚未完成（如用户手动打开地图查看），不乱点路线！
+        }
+        if (hasAnimatingMapNode()) {
+            return; // 已有节点处于 animWaitTimer 过渡中，等待切房！
+        }
+        long now = System.currentTimeMillis();
+        if (lastMapPickFloor == AbstractDungeon.floorNum && now - lastMapPickAtMs < 2500L) {
+            return; // 同层防抖：严禁 2.5 秒内重复触发地图节点！
+        }
         boolean atBoss = AbstractDungeon.dungeonMapScreen.map.atBoss
                 || (AbstractDungeon.firstRoomChosen && curr != null && AbstractDungeon.map != null
                     && curr.y >= AbstractDungeon.map.size() - 1);
         if (atBoss) {
             setStatus("地图选路 → 进军 Boss 房！");
             Log.info("auto-climb [F" + AbstractDungeon.floorNum + "]: entering Boss room");
+            lastMapPickFloor = AbstractDungeon.floorNum;
+            lastMapPickAtMs = now;
+            if (curr != null) {
+                curr.taken = true;
+            }
+            MapRoomNode bossNode = new MapRoomNode(-1, 15);
+            bossNode.room = new MonsterRoomBoss();
+            AbstractDungeon.nextRoom = bossNode;
+            if (AbstractDungeon.pathX != null && !AbstractDungeon.pathX.isEmpty()
+                    && AbstractDungeon.pathY != null && !AbstractDungeon.pathY.isEmpty()) {
+                AbstractDungeon.pathX.add(AbstractDungeon.pathX.get(AbstractDungeon.pathX.size() - 1));
+                AbstractDungeon.pathY.add(Integer.valueOf(AbstractDungeon.pathY.get(AbstractDungeon.pathY.size() - 1).intValue() + 1));
+            }
+            AbstractDungeon.nextRoomTransitionStart();
             Hitbox bossHb = AbstractDungeon.dungeonMapScreen.map.bossHb;
             if (bossHb != null) {
-                bossHb.hovered = true;
-                bossHb.clicked = true;
+                bossHb.hovered = false;
             }
-            // 兜底：若 bossHb 因滚动位置未触发，直接走原生进入 Boss 房流程
-            if (AbstractDungeon.nextRoom == null && AbstractDungeon.getCurrRoom().phase == AbstractRoom.RoomPhase.COMPLETE) {
-                MapRoomNode bossNode = new MapRoomNode(-1, 15);
-                bossNode.room = new MonsterRoomBoss();
-                AbstractDungeon.nextRoom = bossNode;
-                if (AbstractDungeon.pathX != null && !AbstractDungeon.pathX.isEmpty()
-                        && AbstractDungeon.pathY != null && !AbstractDungeon.pathY.isEmpty()) {
-                    AbstractDungeon.pathX.add(AbstractDungeon.pathX.get(AbstractDungeon.pathX.size() - 1));
-                    AbstractDungeon.pathY.add(Integer.valueOf(AbstractDungeon.pathY.get(AbstractDungeon.pathY.size() - 1).intValue() + 1));
-                }
-                AbstractDungeon.nextRoomTransitionStart();
-            }
-            delay(750L);
+            delay(900L);
             return;
         }
 
@@ -449,17 +516,75 @@ public final class AutoClimbController {
         }
         // 检查是否动用了飞翼靴
         AbstractPlayer p = AbstractDungeon.player;
-        if (AbstractDungeon.firstRoomChosen && curr != null && !curr.isConnectedTo(next)
+        if (AbstractDungeon.firstRoomChosen && curr != null && curr.y >= 0 && !curr.isConnectedTo(next)
                 && p != null && p.hasRelic("WingedGreaves") && p.getRelic("WingedGreaves").counter > 0) {
             p.getRelic("WingedGreaves").counter--;
         }
         String desc = AutoClimbStrategy.describeMapNode(next);
         setStatus("地图选路 → " + desc);
         Log.info("auto-climb [F" + AbstractDungeon.floorNum + "]: map -> " + desc);
-        // 通过原生 animWaitTimer 触发 MapRoomNode.update() 完整路径标记与切房过渡
-        setField(next, "animWaitTimer", Float.valueOf(0.05f));
-        AbstractDungeon.dungeonMapScreen.clicked = true;
-        delay(750L);
+        lastMapPickFloor = AbstractDungeon.floorNum;
+        lastMapPickAtMs = now;
+
+        // 关键修复（对齐 MapRoomNode.update() 偏移 776~871 原生点击逻辑）：
+        // 1. 绝不设 dungeonMapScreen.clicked=true（避免把用户鼠标悬停节点也误点！）
+        // 2. 必须立刻把 AbstractDungeon.firstRoomChosen 置 true，否则打完第 1 层后永远停在 firstRoomChosen=false，导致反复跳回第 1 层 (0,1) 与跨线跳路线！
+        AbstractDungeon.dungeonMapScreen.clicked = false;
+        AbstractDungeon.dungeonMapScreen.clickTimer = 0.0f;
+        AbstractDungeon.dungeonMapScreen.dismissable = true;
+        if (!AbstractDungeon.firstRoomChosen) {
+            AbstractDungeon.firstRoomChosen = true;
+        }
+        invoke(next, "playNodeSelectedSound", new Class<?>[0], new Object[0]);
+        setField(next, "animWaitTimer", Float.valueOf(0.08f));
+        delay(900L);
+    }
+
+    private static boolean hasAnimatingMapNode() {
+        try {
+            if (AbstractDungeon.map == null) return false;
+            for (int y = 0; y < AbstractDungeon.map.size(); y++) {
+                ArrayList<MapRoomNode> row = AbstractDungeon.map.get(y);
+                if (row == null) continue;
+                for (int x = 0; x < row.size(); x++) {
+                    MapRoomNode n = row.get(x);
+                    if (n == null) continue;
+                    Object t = readObj(n, "animWaitTimer");
+                    if (t instanceof Number && ((Number) t).floatValue() > 0.0f) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    private static boolean hasPendingObtainEffect() {
+        try {
+            if (AbstractDungeon.effectsQueue != null) {
+                for (int i = 0; i < AbstractDungeon.effectsQueue.size(); i++) {
+                    Object ef = AbstractDungeon.effectsQueue.get(i);
+                    if (ef == null) continue;
+                    String cn = ef.getClass().getSimpleName();
+                    if ("FastCardObtainEffect".equals(cn) || "ShowCardAndObtainEffect".equals(cn)) {
+                        return true;
+                    }
+                }
+            }
+            if (AbstractDungeon.effectList != null) {
+                for (int i = 0; i < AbstractDungeon.effectList.size(); i++) {
+                    Object ef = AbstractDungeon.effectList.get(i);
+                    if (ef == null) continue;
+                    String cn = ef.getClass().getSimpleName();
+                    if ("FastCardObtainEffect".equals(cn) || "ShowCardAndObtainEffect".equals(cn)) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
     }
 
     // ==================== 7. 房间内界面（事件 / Neow / 篝火 / 宝箱 / 商店） ====================

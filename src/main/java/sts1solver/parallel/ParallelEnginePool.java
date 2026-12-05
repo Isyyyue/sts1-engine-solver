@@ -580,19 +580,30 @@ public final class ParallelEnginePool {
             int usablePotions, long budgetMs, int maxNodes, int maxLayers, boolean expensive,
             boolean potionsOffered, String[] slotDirectives, boolean countGrowth, String escapeMode, String boardKey) {
         List<WorkerExchange.TaskSpec> specs = new ArrayList<WorkerExchange.TaskSpec>(WORKER_COUNT);
+        int forcedCount = 0;
+        if (potionsOffered && slotDirectives != null) {
+            for (int i = 0; i < slotDirectives.length; i++) {
+                String d = slotDirectives[i];
+                if (d != null && d.toUpperCase(java.util.Locale.ROOT).endsWith(":FORCE")) {
+                    forcedCount++;
+                }
+            }
+        }
         if (usablePotions > 0 && potionsOffered) {
-            // 异构 4 核战略分工（打破 4 核集体龟缩）：
-            // W0 (0药·稳健) / W1 (1药·稳健) / W2 (激进抢血斩杀核·专克小红精英/守护者/收藏家/扎人的书) / W3 (全药水超深保底节奏核)
+            // 异构 4 核战略分工 [BAL, TEMPO, AGGRO, TEMPO]（由 30 条跨角色实测规律提炼）：
+            // W0 (0药·稳健) / W1 (1药·中速节奏) / W2 (激进抢血斩杀核·专克强攻/奴隶贩子/盾矛) / W3 (全药水超深保底节奏核)
             int[] b0 = expensive ? new int[]{10, 24, 48} : new int[]{10, 28, 64};
             int[] b1 = expensive ? new int[]{12, 28, 56} : new int[]{12, 32, 72};
-            specs.add(new WorkerExchange.TaskSpec(0, 0, b0, maxLayers,
+            int lim0 = Math.min(usablePotions, forcedCount);
+            int lim1 = Math.min(usablePotions, Math.max(1, forcedCount));
+            specs.add(new WorkerExchange.TaskSpec(0, lim0, b0, maxLayers,
                     budgetMs, maxNodes, potionsOffered, slotDirectives, countGrowth, escapeMode,
                     WorkerExchange.TaskSpec.STYLE_BALANCED, boardKey));
-            specs.add(new WorkerExchange.TaskSpec(1, 1, b1, maxLayers,
+            specs.add(new WorkerExchange.TaskSpec(1, lim1, b1, maxLayers,
                     budgetMs, maxNodes, potionsOffered, slotDirectives, countGrowth, escapeMode,
-                    WorkerExchange.TaskSpec.STYLE_BALANCED, boardKey));
+                    WorkerExchange.TaskSpec.STYLE_TEMPO_SURVIVAL, boardKey));
             if (WORKER_COUNT >= 3) {
-                int lim2 = usablePotions >= 2 ? 2 : 1;
+                int lim2 = Math.min(usablePotions, Math.max(usablePotions >= 2 ? 2 : 1, forcedCount));
                 int[] b2 = expensive ? new int[]{10, 24, 48} : new int[]{12, 30, 64};
                 specs.add(new WorkerExchange.TaskSpec(2, lim2, b2, maxLayers + 40,
                         budgetMs, maxNodes, potionsOffered, slotDirectives, countGrowth, escapeMode,
@@ -606,7 +617,7 @@ public final class ParallelEnginePool {
                         WorkerExchange.TaskSpec.STYLE_TEMPO_SURVIVAL, boardKey));
             }
         } else {
-            // 无可用药水：异构 4 核互补（稳健深搜 / 稳健中宽 / 激进抢血速杀核 / 超深节奏生存核）
+            // 无可用药水：异构 4 核互补 [BAL, TEMPO, AGGRO, TEMPO]（稳健深搜 / 宽波束中速节奏 / 激进抢血速杀 / 超深节奏生存）
             specs.add(new WorkerExchange.TaskSpec(0, 0,
                     expensive ? new int[]{10, 24, 52} : new int[]{10, 28, 64, 96}, maxLayers,
                     budgetMs, maxNodes, potionsOffered, slotDirectives, countGrowth, escapeMode,
@@ -614,7 +625,7 @@ public final class ParallelEnginePool {
             specs.add(new WorkerExchange.TaskSpec(1, 0,
                     expensive ? new int[]{16, 36, 72} : new int[]{24, 60, 112}, maxLayers,
                     budgetMs, maxNodes, potionsOffered, slotDirectives, countGrowth, escapeMode,
-                    WorkerExchange.TaskSpec.STYLE_BALANCED, boardKey));
+                    WorkerExchange.TaskSpec.STYLE_TEMPO_SURVIVAL, boardKey));
             if (WORKER_COUNT >= 3) {
                 specs.add(new WorkerExchange.TaskSpec(2, 0,
                         new int[]{10, 22, 44}, maxLayers + 50,

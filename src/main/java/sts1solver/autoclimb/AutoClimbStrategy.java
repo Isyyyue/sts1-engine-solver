@@ -138,6 +138,39 @@ public final class AutoClimbStrategy {
     private static final Set<String> DEFECT_FINISHER = new HashSet<String>(Arrays.asList(
             "Ball Lightning", "Doom and Gloom", "Electrodynamics", "Multi-Cast", "Darkness", "Sunder", "Fission"
     ));
+    private static final Set<String> QUALITY_BLOCK = new HashSet<String>(Arrays.asList(
+            "Shrug It Off", "Flame Barrier", "Impervious", "Power Through", "Second Wind", "True Grit",
+            "Feel No Pain", "Barricade", "Entrench", "Metallicize", "Ghostly Armor",
+            "Leg Sweep", "Backflip", "Blur", "Footwork", "Cloak And Dagger", "Dash", "After Image",
+            "PiercingWail", "Wraith Form v2", "Malaise", "Dodge and Roll",
+            "Glacier", "Cold Snap", "Coolheaded", "Conserve Battery", "Leap", "Auto Shields",
+            "Genetic Algorithm", "Undo", "Buffer", "Reinforced Body", "Chill"
+    ));
+    private static final Set<String> DRAW_CYCLE = new HashSet<String>(Arrays.asList(
+            "Battle Trance", "Offering", "Dark Embrace", "Burning Pact", "Pommel Strike", "Shrug It Off", "Evolve",
+            "Acrobatics", "Backflip", "Prepared", "Calculated Gamble", "Adrenaline", "Dagger Throw",
+            "Predator", "Tools of the Trade", "Well Laid Plans",
+            "Coolheaded", "Compile Driver", "Skim", "Seek", "Fission", "Hologram", "Turbo"
+    ));
+    private static final Set<String> SCALING_CARDS = new HashSet<String>(Arrays.asList(
+            "Inflame", "Demon Form", "Limit Break", "Corruption", "Feel No Pain", "Dark Embrace",
+            "Barricade", "Entrench", "Feed", "Reaper",
+            "Deadly Poison", "Noxious Fumes", "Catalyst", "Crippling Poison", "Corpse Explosion",
+            "Accuracy", "Phantasmal Killer", "Terror", "Footwork", "A Thousand Cuts",
+            "Defragment", "Biased Cognition", "Capacitor", "Echo Form", "Loop", "Darkness",
+            "Doom and Gloom", "Electrodynamics", "Creative AI"
+    ));
+    private static final Set<String> AOE_CARDS = new HashSet<String>(Arrays.asList(
+            "Whirlwind", "Immolate", "Shockwave", "Reaper", "Cleave",
+            "Corpse Explosion", "Die Die Die", "Crippling Poison", "Noxious Fumes", "Dagger Spray",
+            "Electrodynamics", "Doom and Gloom", "Sweeping Beam"
+    ));
+    private static final Set<String> UNIVERSAL_GLUE = new HashSet<String>(Arrays.asList(
+            "Disarm", "Shockwave", "Impervious", "Offering", "Reaper", "Feel No Pain",
+            "Malaise", "PiercingWail", "Wraith Form v2", "Adrenaline", "Venomology", "Well Laid Plans", "Footwork",
+            "Self Repair", "Genetic Algorithm", "Buffer", "Fission", "Seek", "Core Surge", "Undo",
+            "Apotheosis", "Master of Strategy", "PanicButton", "Dark Shackles"
+    ));
     private static final Map<String, Integer> BOSS_RELIC_TIER = new HashMap<String, Integer>();
     private static final Set<String> TOP_SHOP_RELICS = new HashSet<String>(Arrays.asList(
             "Membership Card", "The Courier", "Bag of Preparation", "ClockworkSouvenir", "OrangePellets",
@@ -176,10 +209,10 @@ public final class AutoClimbStrategy {
         for (String id : sTier) CARD_TIER.put(id, Integer.valueOf(95));
 
         String[] aTier = {
-                "Uppercut", "Power Through", "Twin Strike", "Anger", "Armaments", "Metallicize", "Headbutt", "Ghostly Armor", "Whirlwind", "Limit Break", "Evolve",
-                "After Image", "Well Laid Plans", "Acrobatics", "PiercingWail", "Leg Sweep",
+                "Uppercut", "Power Through", "Twin Strike", "Anger", "Armaments", "Metallicize", "Headbutt", "Ghostly Armor", "Whirlwind", "Limit Break", "Evolve", "Entrench",
+                "After Image", "Well Laid Plans", "Acrobatics", "PiercingWail", "Leg Sweep", "Tools of the Trade",
                 "Deadly Poison", "Bouncing Flask", "Crippling Poison", "Predator", "Glass Knife", "Backstab", "Backflip", "Calculated Gamble", "Dagger Throw", "Burst",
-                "Echo Form", "Capacitor", "Hologram", "Compile Driver", "Buffer", "Darkness", "Hyperbeam", "Sunder", "Chill", "Skim", "Auto Shields", "Leap", "Turbo",
+                "Hologram", "Compile Driver", "Buffer", "Hyperbeam", "Sunder", "Chill", "Skim", "Auto Shields", "Leap", "Turbo", "Reinforced Body", "Static Discharge",
                 "EmptyFist", "EmptyBody", "WheelKick", "ThirdEye", "Halt", "CrushJoints", "Sanctity", "Wireheading", "DeceiveReality", "FlurryOfBlows", "Protect", "CarveReality", "ReachHeaven",
                 "Good Instincts", "Deep Breath", "Thinking Ahead", "Discovery", "Secret Technique", "Secret Weapon"
         };
@@ -238,9 +271,20 @@ public final class AutoClimbStrategy {
         List<AbstractCard> deck = (p != null && p.masterDeck != null) ? p.masterDeck.group : Collections.<AbstractCard>emptyList();
         int sz = deck.size();
 
-        int skipThreshold = canSkip
-                ? (sz <= 13 ? 62 : (sz <= 16 ? 76 : (sz <= 19 ? 86 : (sz <= 22 ? 96 : 108))))
-                : Integer.MIN_VALUE;
+        int skipThreshold;
+        if (!canSkip) {
+            skipThreshold = Integer.MIN_VALUE;
+        } else if ("WATCHER".equals(ch)) {
+            skipThreshold = sz <= 11 ? 76 : (sz <= 13 ? 88 : (sz <= 15 ? 102 : 116));
+        } else {
+            boolean coreReady = isDeckCoreReady(ch, deck);
+            if (coreReady) {
+                skipThreshold = sz <= 16 ? 78 : (sz <= 21 ? 90 : (sz <= 26 ? 100 : 110));
+            } else {
+                // 核心尚未凑齐时走 22~32 张攻防抽长均衡中大卡组，不盲目硬跳过！
+                skipThreshold = sz <= 15 ? 62 : (sz <= 21 ? 74 : (sz <= 27 ? 82 : (sz <= 33 ? 90 : 102)));
+            }
+        }
         if (hasSingingBowl && canSkip) {
             skipThreshold += 8; // 有歌颂碗时稍提高抓牌门槛，换 +2 最大生命
         }
@@ -263,6 +307,40 @@ public final class AutoClimbStrategy {
             return new CardDecision(null, true, skipThreshold, "使用歌颂碗 (+2 最大生命)");
         }
         return new CardDecision(null, false, skipThreshold, "跳过选牌(保持牌组精简 " + sz + " 张)");
+    }
+
+    private static boolean isDeckCoreReady(String ch, List<AbstractCard> deck) {
+        if (deck == null || deck.isEmpty()) return false;
+        int sz = deck.size();
+        int qBlock = 0, draw = 0, scale = 0, ironEx = 0, focus = 0, frost = 0, dark = 0, poison = 0, shivGen = 0;
+        boolean hasCorr = false, hasCat = false, hasAcc = false;
+        for (int i = 0; i < deck.size(); i++) {
+            AbstractCard d = deck.get(i);
+            if (d == null || d.cardID == null) continue;
+            String id = d.cardID;
+            if (QUALITY_BLOCK.contains(id)) qBlock++;
+            if (DRAW_CYCLE.contains(id)) draw++;
+            if (SCALING_CARDS.contains(id)) scale++;
+            if ("Corruption".equals(id)) { hasCorr = true; ironEx++; }
+            else if ("Feel No Pain".equals(id) || "Dark Embrace".equals(id)) ironEx++;
+            if ("Defragment".equals(id) || "Biased Cognition".equals(id)) focus++;
+            if ("Glacier".equals(id) || "Cold Snap".equals(id) || "Coolheaded".equals(id) || "Chill".equals(id)) frost++;
+            if ("Darkness".equals(id) || "Doom and Gloom".equals(id)) dark++;
+            if (SILENT_POISON_SRC.contains(id)) poison++;
+            if (SILENT_SHIV_GEN.contains(id)) shivGen++;
+            if ("Catalyst".equals(id)) hasCat = true;
+            if ("Accuracy".equals(id)) hasAcc = true;
+        }
+        if ("IRONCLAD".equals(ch)) {
+            return (hasCorr && ironEx >= 2) || (scale >= 3 && qBlock >= 5 && draw >= 3 && sz >= 18);
+        }
+        if ("DEFECT".equals(ch)) {
+            return focus >= 2 && frost >= 3 && draw >= 3 && (scale >= 3 || dark >= 1);
+        }
+        if ("THE_SILENT".equals(ch)) {
+            return ((poison >= 2 && hasCat) || (shivGen >= 2 && hasAcc)) && qBlock >= 5 && draw >= 4;
+        }
+        return false;
     }
 
     public static int scoreCardForDeck(AbstractCard c, String ch, int act, List<AbstractCard> deck) {
@@ -306,30 +384,65 @@ public final class AutoClimbStrategy {
             if ("Biased Cognition".equals(d.cardID)) hasBiased++;
         }
 
+        boolean needAct1Dmg = !"WATCHER".equals(ch) && act == 1
+                && ("THE_SILENT".equals(ch) ? silentAct1Dmg < 3 : extraAttacks < 2);
         boolean allowDup = false;
         if ("THE_SILENT".equals(ch)) {
-            if (act == 1 && silentAct1Dmg < 3) {
-                if (SILENT_ACT1_DMG.contains(id)) sc += 32;
-                else if (SILENT_ZERO_DMG_SETUP.contains(id)) sc -= 32;
+            int bladeDanceCnt = 0;
+            for (int i = 0; i < deck.size(); i++) {
+                AbstractCard d = deck.get(i);
+                if (d != null && "Blade Dance".equals(d.cardID)) bladeDanceCnt++;
             }
-            if ("Glass Knife".equals(id) && act >= 2) sc -= 18;
-            if ("Bouncing Flask".equals(id)) sc -= 22;
+            boolean poisonLean = poisonSources >= 2 && bladeDanceCnt == 0;
+            boolean shivLean = bladeDanceCnt >= 1 || shivGens >= 2;
+            if (act == 1 && silentAct1Dmg < 3) {
+                if (SILENT_ACT1_DMG.contains(id)) sc += 56;
+                else if (SILENT_ZERO_DMG_SETUP.contains(id)) sc -= 36;
+            }
+            if ("Glass Knife".equals(id) && act >= 2) sc -= 22;
+            if ("Backstab".equals(id) && act >= 2) sc -= 22;
+            if ("Dagger Throw".equals(id) && act >= 2) sc -= 24;
+            if ("Bouncing Flask".equals(id)) sc -= 35;
+            if ("A Thousand Cuts".equals(id)) sc -= 32;
+            if ("Prepared".equals(id) && !c.upgraded) sc -= 28;
             if ("Catalyst".equals(id)) {
                 if (poisonSources == 0) sc -= 120;
                 else if (copies >= 2) sc -= 65;
-                else { sc += 26 + Math.min(2, poisonSources) * 8; allowDup = true; }
+                else { sc += 38 + Math.min(2, poisonSources) * 8; allowDup = true; }
             } else if ("Accuracy".equals(id)) {
-                if (shivGens == 0) sc -= 120;
+                if (bladeDanceCnt == 0 && shivGens < 2) sc -= 120;
+                else if (poisonLean) sc -= 65;
                 else if (copies >= 2) sc -= 65;
-                else { sc += 26 + Math.min(2, shivGens) * 8; allowDup = true; }
-            } else if (SILENT_POISON_SRC.contains(id) && poisonSources >= 1) {
-                sc += 20;
+                else { sc += 32 + Math.min(2, bladeDanceCnt + shivGens) * 6; allowDup = true; }
+            } else if ("Terror".equals(id)) {
+                if (copies >= 1) sc -= 80;
+                else if (shivLean || act <= 2) sc += 34;
+            } else if ("Burst".equals(id)) {
+                if (copies >= 1) sc -= 65;
+                else if (act >= 2) sc += 26;
+            } else if ("Venomology".equals(id)) {
+                if (copies >= 1) sc -= 55;
+                else sc += 24;
+            } else if ("Well Laid Plans".equals(id) || "Malaise".equals(id)) {
+                if (copies >= 1) sc -= 60;
+                else sc += 24;
+            } else if ("Wraith Form v2".equals(id) || "Footwork".equals(id) || "Adrenaline".equals(id)) {
+                if (copies >= 2) sc -= 55;
+                else { sc += (act >= 2 ? 24 : 10); allowDup = true; }
+            } else if ("PiercingWail".equals(id) || "Acrobatics".equals(id) || "Backflip".equals(id)) {
+                if (copies >= 2) sc -= 45;
+                else allowDup = true;
+            } else if (SILENT_POISON_SRC.contains(id)) {
+                if (shivLean && !"Corpse Explosion".equals(id)) sc -= 24;
+                else if (poisonSources >= 1) sc += 22;
             }
-            if (SILENT_SHIV_CORE.contains(id) && shivCards >= 1 && !"Accuracy".equals(id)) {
-                sc += 20;
-                if ("Blade Dance".equals(id) || "Cloak And Dagger".equals(id)) allowDup = true;
+            if (SILENT_SHIV_CORE.contains(id) && !"Accuracy".equals(id) && !"A Thousand Cuts".equals(id)) {
+                if (poisonLean) sc -= 18;
+                else if (shivLean || shivCards >= 1) {
+                    sc += 22;
+                    if ("Blade Dance".equals(id)) allowDup = true;
+                }
             }
-            if ("Wraith Form v2".equals(id) || "Footwork".equals(id) || "Adrenaline".equals(id)) allowDup = true;
         } else if ("DEFECT".equals(ch)) {
             int darkSources = 0;
             for (int i = 0; i < deck.size(); i++) {
@@ -337,52 +450,136 @@ public final class AutoClimbStrategy {
                 if (d != null && ("Darkness".equals(d.cardID) || "Doom and Gloom".equals(d.cardID))) darkSources++;
             }
             if ("Hyperbeam".equals(id) && orbCards >= 1) sc -= 120;
+            if ("Self Repair".equals(id)) {
+                if (copies >= 1) sc -= 45; else sc += 28;
+            }
+            if ("Genetic Algorithm".equals(id)) {
+                if (copies >= 1) sc -= 45; else if (act <= 2) sc += 32; else sc += 10;
+            }
+            if ("Buffer".equals(id) || "Fission".equals(id) || "Seek".equals(id)) {
+                if (copies >= 1) sc -= 55; else sc += (act >= 2 ? 24 : 14);
+            }
             if ("Echo Form".equals(id)) {
-                if (copies >= 1) sc -= 80;
-                else if (act == 1) sc -= 18;
-                else sc += 24;
+                if (copies >= 1) sc -= 90; else if (act == 1) sc -= 22; else sc += 36;
             }
             if ("Capacitor".equals(id)) {
-                if (copies >= 1) sc -= 80;
-                else if (act == 1) sc -= 14;
-                else sc += 26;
+                if (copies >= 1) sc -= 80; else if (act == 1) sc -= 16; else sc += 40;
             }
             if ("Darkness".equals(id)) {
-                if (copies >= 1) sc -= 80;
-                else if (act >= 2) sc += 22;
+                if (copies >= 2) sc -= 85; else if (act == 1) sc -= 16; else sc += (darkSources == 0 ? 44 : 12);
+            }
+            if ("Doom and Gloom".equals(id)) {
+                if (copies >= 2) sc -= 55; else if (darkSources == 0) sc += (act >= 2 ? 40 : 28); else allowDup = true;
             }
             if ("Multi-Cast".equals(id)) {
-                if (copies >= 1) sc -= 70;
-                else if (darkSources == 0) sc -= 22;
-                else sc += 24;
+                if (copies >= 1) sc -= 90; else if (act >= 2 && darkSources >= 1) sc += 34; else sc -= 45;
+            }
+            if ("Loop".equals(id)) {
+                if (copies >= 2) sc -= 65; else if (act >= 2) sc += (copies == 0 ? 28 : 8);
+            }
+            if ("Static Discharge".equals(id)) {
+                if (copies >= 1) sc -= 65; else if (act >= 2) sc += 28;
             }
             if (DEFECT_ORB_CORE.contains(id) && orbCards >= 1) {
-                sc += 16;
+                sc += 10;
                 if ("Defragment".equals(id) || "Glacier".equals(id) || "Coolheaded".equals(id)
-                        || "Biased Cognition".equals(id)) {
+                        || "Biased Cognition".equals(id) || "Conserve Battery".equals(id)) {
                     allowDup = true;
                 }
             }
-            if (("Ball Lightning".equals(id) || "Glacier".equals(id)) && copies >= 2) sc -= 36;
-            if (DEFECT_FINISHER.contains(id) && defectFinishers < 3 && copies == 0) sc += 24;
-            if ("Core Surge".equals(id) && hasBiased > 0) sc += 26;
+            if (("Ball Lightning".equals(id) || "Glacier".equals(id)) && copies >= 2) sc -= 28;
+            if (DEFECT_FINISHER.contains(id) && defectFinishers < 3 && copies == 0) sc += 22;
+            if ("Core Surge".equals(id) && hasBiased > 0) sc += 34;
         } else if ("IRONCLAD".equals(ch)) {
-            if ("Cleave".equals(id) || "Spot Weakness".equals(id)) sc -= 24;
-            if ("Shrug It Off".equals(id) || "Offering".equals(id) || "Feel No Pain".equals(id)) allowDup = true;
+            int ironStrSrc = 0;
+            for (int i = 0; i < deck.size(); i++) {
+                AbstractCard d = deck.get(i);
+                if (d != null && ("Inflame".equals(d.cardID) || "Demon Form".equals(d.cardID) || "Spot Weakness".equals(d.cardID))) ironStrSrc++;
+            }
+            if ("Cleave".equals(id)) sc -= 22;
+            if ("Corruption".equals(id)) {
+                if (copies >= 1) sc -= 120; else if (act == 1) sc -= 20; else sc += 20;
+            }
+            if ("Spot Weakness".equals(id) && copies == 0) sc += (ironStrSrc == 0 ? 22 : 6);
+            if ("Limit Break".equals(id)) {
+                if (ironStrSrc == 0) sc -= 60; else if (copies == 0) sc += 26;
+            }
+            if ("Shrug It Off".equals(id) || "Offering".equals(id) || "Feel No Pain".equals(id)
+                    || "Disarm".equals(id) || "True Grit".equals(id) || "Pommel Strike".equals(id)) {
+                if (copies < 2) allowDup = true;
+            }
         } else if ("WATCHER".equals(ch)) {
-            if ("Tantrum".equals(id) || "TalkToTheHand".equals(id) || "MentalFortress".equals(id)) allowDup = true;
+            int wCalm1 = 0, wAct1Dmg = 0;
+            for (int i = 0; i < deck.size(); i++) {
+                AbstractCard d = deck.get(i);
+                if (d == null || d.cardID == null) continue;
+                if ("InnerPeace".equals(d.cardID) || "FearNoEvil".equals(d.cardID)) wCalm1++;
+                if ("Tantrum".equals(d.cardID) || "Wallop".equals(d.cardID) || "CutThroughFate".equals(d.cardID)
+                        || "EmptyFist".equals(d.cardID) || "BowlingBash".equals(d.cardID)) wAct1Dmg++;
+            }
+            if ("Adaptation".equals(id)) {
+                if (copies >= 2) sc -= 80; else { sc += 52; allowDup = true; }
+            } else if ("MentalFortress".equals(id)) {
+                if (copies >= 2) sc -= 75; else { sc += 46; allowDup = true; }
+            } else if ("TalkToTheHand".equals(id)) {
+                if (copies >= 2) sc -= 75; else { sc += 42; allowDup = true; }
+            } else if ("InnerPeace".equals(id) || "FearNoEvil".equals(id)) {
+                if (wCalm1 >= 2) sc -= 55; else { sc += 38; allowDup = true; }
+            } else if ("Tantrum".equals(id)) {
+                if (copies >= 2) sc -= 70; else { sc += (copies == 0 ? 40 : 12); allowDup = true; }
+            } else if ("Scrawl".equals(id)) {
+                if (copies >= 1) sc -= 75; else sc += 42;
+            } else if ("Vault".equals(id)) {
+                if (copies >= 1) sc -= 75; else sc += 38;
+            } else if ("EmptyMind".equals(id)) {
+                if (copies >= 2) sc -= 65; else { sc += 30; allowDup = true; }
+            } else if ("Halt".equals(id)) {
+                if (copies >= 1) sc -= 60; else sc += 22;
+            } else if ("Wallop".equals(id) || "CutThroughFate".equals(id) || "EmptyFist".equals(id) || "BowlingBash".equals(id)) {
+                if (act == 1 && wAct1Dmg < 2 && copies == 0) sc += 26;
+                else sc -= 36;
+            } else if ("Protect".equals(id) || "ThirdEye".equals(id) || "ClearTheMind".equals(id)
+                    || "Crescendo".equals(id) || "Wireheading".equals(id) || "WheelKick".equals(id)
+                    || "ReachHeaven".equals(id) || "DeceiveReality".equals(id) || "Sanctity".equals(id)
+                    || "LessonLearned".equals(id) || "Omniscience".equals(id) || "Ragnarok".equals(id)
+                    || "Blasphemy".equals(id) || "CrushJoints".equals(id) || "EmptyBody".equals(id)) {
+                sc -= 55;
+            }
         }
 
-        sc -= copies * (allowDup ? 14 : 30);
-        if (ULTRA_CORE.contains(id) && copies == 0) sc += 14;
-        if (ACT1_FRONTLOAD.contains(id)) {
-            if (act == 1 && extraAttacks < 2) sc += 36;
-            else if (act == 1 && extraAttacks < 4 && copies == 0) sc += 18;
-            else if (extraAttacks >= 4 && !allowDup) sc -= 30;
+        // 6 维均衡缺口补强（第 1 幕缺前置输出时先保命拿攻击，满足后再按 6 维均衡补齐大卡组！）
+        if (!"WATCHER".equals(ch)) {
+            if (needAct1Dmg) {
+                boolean isAct1Hit = "THE_SILENT".equals(ch) ? SILENT_ACT1_DMG.contains(id) : ACT1_FRONTLOAD.contains(id);
+                if (isAct1Hit) sc += 56;
+                else sc -= 24;
+            } else {
+                int qBlock = 0, draw = 0, scale = 0, aoe = 0;
+                for (int i = 0; i < deck.size(); i++) {
+                    AbstractCard d = deck.get(i);
+                    if (d == null || d.cardID == null) continue;
+                    if (QUALITY_BLOCK.contains(d.cardID)) qBlock++;
+                    if (DRAW_CYCLE.contains(d.cardID)) draw++;
+                    if (SCALING_CARDS.contains(d.cardID)) scale++;
+                    if (AOE_CARDS.contains(d.cardID)) aoe++;
+                }
+                if (QUALITY_BLOCK.contains(id) && qBlock < Math.max(3, sz / 4)) sc += 22;
+                if (DRAW_CYCLE.contains(id) && draw < Math.max(2, sz / 5)) sc += (sz >= 20 ? 26 : 20);
+                if (SCALING_CARDS.contains(id) && scale < (act == 1 ? 1 : (act == 2 ? 3 : 4)) && copies == 0) sc += 22;
+                if (AOE_CARDS.contains(id) && aoe == 0 && act <= 2) sc += 22;
+                if (UNIVERSAL_GLUE.contains(id) && copies < (allowDup ? 2 : 1)) sc += 14;
+            }
         }
-        if (act == 1 && SLOW_POWERS.contains(id)) sc -= (copies >= 1 ? 55 : 22);
-        if (copies >= (allowDup ? 3 : 2)) sc -= 45;
-        if (sz >= 26) sc -= 12;
+
+        sc -= copies * (allowDup ? 16 : 34);
+        if (ULTRA_CORE.contains(id) && copies == 0 && !needAct1Dmg) sc += 12;
+        if (!"WATCHER".equals(ch) && !needAct1Dmg && ACT1_FRONTLOAD.contains(id)) {
+            if (act == 1 && extraAttacks < 4 && copies == 0) sc += 16;
+            else if (extraAttacks >= 4 && !allowDup && !QUALITY_BLOCK.contains(id) && !DRAW_CYCLE.contains(id)
+                    && !"Doom and Gloom".equals(id) && !"Immolate".equals(id) && !"Fiend Fire".equals(id)) sc -= 28;
+        }
+        if (act == 1 && SLOW_POWERS.contains(id)) sc -= (copies >= 1 ? 65 : 26);
+        if (copies >= (allowDup ? 3 : 2)) sc -= 50;
         return sc;
     }
 
@@ -527,8 +724,18 @@ public final class AutoClimbStrategy {
         if ("Apotheosis".equals(id) || "Eruption".equals(id) || "Offering".equals(id)
                 || "Biased Cognition".equals(id) || "Defragment".equals(id) || "Seek".equals(id)
                 || "Wraith Form v2".equals(id) || "Catalyst".equals(id) || "Blade Dance".equals(id)
-                || "Armaments".equals(id) || "True Grit".equals(id) || "Fission".equals(id)) {
+                || "Armaments".equals(id) || "True Grit".equals(id) || "Fission".equals(id)
+                || "Adaptation".equals(id) || "Corruption".equals(id)) {
             return 200;
+        }
+        if ("Shockwave".equals(id) || "Feel No Pain".equals(id) || "Dark Embrace".equals(id)
+                || "Disarm".equals(id) || "Well Laid Plans".equals(id) || "Footwork".equals(id)
+                || "Accuracy".equals(id) || "Neutralize".equals(id) || "Calculated Gamble".equals(id)
+                || "Venomology".equals(id) || "Zap".equals(id) || "Coolheaded".equals(id)
+                || "Hologram".equals(id) || "Self Repair".equals(id) || "Tantrum".equals(id)
+                || "MentalFortress".equals(id) || "TalkToTheHand".equals(id) || "Scrawl".equals(id)
+                || "Vault".equals(id)) {
+            return 170;
         }
         if (id.startsWith("Strike_") || id.startsWith("Defend_")) return 10;
         Integer t = CARD_TIER.get(id);
@@ -717,9 +924,10 @@ public final class AutoClimbStrategy {
         boolean canWinged = p != null && p.hasRelic("WingedGreaves")
                 && p.getRelic("WingedGreaves").counter > 0;
 
-        // 1. 找出所有合法候选节点
+        // 1. 找出所有合法候选节点（双保险：只要 curr.y >= 0 就强制沿 curr.y + 1 连通边前进，绝不可能跳回第 1 层或跨线跳路线！）
         List<MapRoomNode> reachable = new ArrayList<MapRoomNode>();
-        if (!firstRoomChosen || curr == null || curr.y < 0) {
+        boolean atStart = (curr == null || curr.y < 0);
+        if (atStart) {
             ArrayList<MapRoomNode> row0 = map.get(0);
             for (int x = 0; x < row0.size(); x++) {
                 MapRoomNode n = row0.get(x);
